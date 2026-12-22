@@ -7,11 +7,11 @@ test('uploaded JOJO 3D cup is integrated without changing the existing hero',()=
  assert.ok(home.includes('<CupViewer/>'));
  assert.ok(home.indexOf('<CupViewer/>')>home.indexOf('className="jojo-paper jojo-picks"'));
  assert.ok(home.includes('/brands/jojo-home-cooler-original-20261125.jpg'));
- const obj=read('public/brands/3d/cup.obj');
- assert.match(obj,/^v /m);assert.match(obj,/^f /m);
- assert.ok(existsSync(new URL('../public/brands/3d/cup-preview.webp',import.meta.url)));
+ const glb=readFileSync(new URL('../public/brands/3d/mango/jojo-mango.glb',import.meta.url));
+ assert.equal(glb.subarray(0,4).toString(),'glTF');
+ assert.ok(existsSync(new URL('../public/brands/3d/mango/jojo-mango-preview.webp',import.meta.url)));
 });
 test('viewer uses gesture, keyboard, and visibility-driven WebGL loading',()=>{
  const viewer=read('src/jojo-cup-viewer.jsx');
- for(const text of ['IntersectionObserver','createRenderer','onPointerMove','ArrowLeft','Reset','webglcontextlost','cup-preview.webp'])assert.ok(viewer.includes(text),text);
+ for(const text of ['IntersectionObserver','GLTFLoader','OrbitControls','ArrowLeft','Reset','webglcontextlost','jojo-mango-preview.webp'])assert.ok(viewer.includes(text),text);
 });
