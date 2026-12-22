@@ -1,0 +1,10 @@
+JOJO customer-side counter preview
+Source geometry: user-provided SketchUp OBJ tess 3333.obj (millimeter scale).
+Original MTL and texture directory were not supplied. The interactive renderer
+projects the approved counter photograph onto the visible geometry and uses
+approximate neutral materials in occluded areas. This is a limited-angle preview,
+not a complete textured room model. The photo-led intro transitions into the
+actual camera; rotation is restricted to 8 degrees each way.
+Four sequential gzip parts reconstruct a standard glTF binary; decompressed in
+the browser. The source OBJ is not deployed. scripts/build-counter.py documents
+the optimization recipe. Retain the photo fallback for WebGL or load failures.
