@@ -1,8 +1,8 @@
-import {JOJO_TAGLINE, JOJO_TAGLINE_LEAD, JOJO_TAGLINE_END} from './brand-copy';
+import {JOJO_TAGLINE} from './brand-copy';
+import CounterHero from './jojo-counter-hero';
 import {useCoordinatedVideo} from './use-coordinated-video';
 import {JOJO_LINKS} from './jojo-links';
 import './editorial-home.css';
-import CupViewer from './jojo-cup-viewer';
 
 const picks=[
  {name:'DRAGON BALL',query:'Dragon Ball',tag:'Special Series',image:'/brands/jojo-dragon.webp',tone:'yellow'},
@@ -23,19 +23,7 @@ function JOJOFilm(){return <section className="jojo-film" aria-label="Film pende
 
 export default function EditorialHome(){
  return <div className="jojo-editorial">
-  <section className="jojo-editorial-hero">
-   <img className="jojo-editorial-hero-image" src="/brands/jojo-home-cooler-original-20261125.jpg" alt="Cooler box merah berisi empat minuman JOJO Juice di pantai tropis" width="2048" height="1143" fetchPriority="high"/>
-   <div className="jojo-editorial-hero-shade"/>
-   <div className="jojo-editorial-hero-content">
-    <span className="jojo-editorial-kicker">PONTIANAK · EST. 2007</span>
-    <h1>{JOJO_TAGLINE_LEAD.toUpperCase()}<br/><em>{JOJO_TAGLINE_END.toUpperCase()}</em></h1>
-    <p>Fresh buat nemenin aktivitasmu.</p>
-    <div className="jojo-editorial-actions">
-     <a className="jojo-editorial-btn" href="/menu">Lihat menu</a>
-     <a className="jojo-editorial-btn secondary" href="/how-to-order">Cara pesan</a>
-    </div>
-   </div>
-  </section>
+  <CounterHero/>
 
   <JOJOFilm/>
 
@@ -67,7 +55,7 @@ export default function EditorialHome(){
    </div>
   </section>
 
-  <section className="jojo-paper jojo-picks" aria-labelledby="jojo-picks-title">
+  <section className="jojo-paper jojo-picks" id="pilihan-jojo" aria-labelledby="jojo-picks-title">
    <div className="jojo-picks-heading">
     <h2 id="jojo-picks-title">Pilihan <em>jus JOJO</em></h2>
    </div>
@@ -76,8 +64,6 @@ export default function EditorialHome(){
     <div className="jojo-pick-details"><span className="jojo-pick-tag">{p.tag}</span><h3>{p.name}</h3><span className="jojo-pick-link">Lihat di menu</span></div>
    </a>)}</div>
   </section>
-
-  <CupViewer/>
 
   <section className="jojo-gather" aria-labelledby="jojo-gather-title">
    <div className="jojo-gather-image"><img src="/brands/editorial/jojo-street-drink.webp" alt="Minuman JOJO Juice ungu ditampilkan di depan seorang teman yang sedang menikmati minuman" width="1200" height="1500" loading="lazy"/></div>

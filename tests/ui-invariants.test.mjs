@@ -5,13 +5,20 @@ import {readFileSync,existsSync} from 'node:fs';
 const read=(name)=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const home=read('src/editorial-home.tsx');
 const menu=read('src/menu-catalog.tsx');
+const counter=read('src/jojo-counter-hero.tsx');
+const counterCss=read('src/jojo-counter-hero.css');
 const motion=read('src/site-motion.tsx');
 const css=read('src/motion.css');
 
-test('homepage hero remains a static JOJO photograph',()=>{
- assert.match(home,/<img className="jojo-editorial-hero-image" src="\/brands\/jojo-home-cooler-original-20261125\.jpg"/);
- assert.ok(existsSync(new URL('../public/brands/jojo-home-cooler-original-20261125.jpg',import.meta.url)));
- assert.doesNotMatch(home,/jojo-editorial-hero-video/);
+test('homepage camera pulls back from the supplied shop photograph with accessible hotspot navigation',()=>{
+ assert.ok(home.includes('<CounterHero/>'));
+ assert.ok(counter.includes('src="/brands/jojo-counter-intro.webp"'));
+ assert.ok(existsSync(new URL('../public/brands/jojo-counter-intro.webp',import.meta.url)));
+ for(const route of ['/menu','/how-to-order','#pilihan-jojo'])assert.ok(counter.includes(route));
+ assert.ok(home.includes('id="pilihan-jojo"'));
+ assert.ok(counter.includes('Lewati intro')&&counter.includes('Ulangi intro'));
+ assert.ok(counterCss.includes('@keyframes counter-pullback'));
+ assert.ok(counterCss.includes('prefers-reduced-motion:reduce'));
 });
 
 test('one muted looping film follows the homepage hero',()=>{
@@ -182,7 +189,7 @@ test('GSAP animates JOJO editorial sections while leaving media playback indepen
  assert.ok(motion.includes("from 'gsap'"));
  assert.ok(motion.includes("from 'gsap/ScrollTrigger'"));
  assert.ok(motion.includes('gsap.registerPlugin(ScrollTrigger)'));
- assert.ok(motion.includes('.jojo-editorial-hero'));
+ assert.ok(motion.includes('counter hero handles its own camera pullback'));
  assert.ok(motion.includes('.jojo-photo-story-heading'));
  assert.ok(motion.includes('.jojo-editorial-gallery-photo'));
  assert.ok(motion.includes('.jojo-pick'));
@@ -205,14 +212,14 @@ test('Story hero uses official Drive 1.jpg without changing the homepage hero',(
  const home=read('src/editorial-home.tsx');
  assert.match(app,/<Banner title="Cerita JOJO" image="jojo-story-hero-1\.jpg"/);
  assert.ok(existsSync(new URL('../public/brands/jojo-story-hero-1.jpg',import.meta.url)));
- assert.match(home,/src="\/brands\/jojo-home-cooler-original-20261125\.jpg"/);
+ assert.ok(home.includes('<CounterHero/>'));
 });
 
-test('homepage uses the exact uploaded JOJO cooler photograph',()=>{
+test('homepage uses the exact uploaded JOJO counter photograph',()=>{
  const home=read('src/editorial-home.tsx');
- assert.ok(home.includes('src="/brands/jojo-home-cooler-original-20261125.jpg"'));
- assert.ok(home.includes('width="2048" height="1143"'));
- assert.ok(existsSync(new URL('../public/brands/jojo-home-cooler-original-20261125.jpg',import.meta.url)));
+ assert.ok(counter.includes('src="/brands/jojo-counter-intro.webp"'));
+ assert.ok(counter.includes('width="2048" height="1152"'));
+ assert.ok(existsSync(new URL('../public/brands/jojo-counter-intro.webp',import.meta.url)));
  assert.equal(home.split('<JOJOFilm/>').length-1,1);
  assert.equal((home.match(/<JOJOMomentVideo source=/g)??[]).length,2);
 });
@@ -224,7 +231,7 @@ test('deployment runtime and above-the-fold media are explicitly optimized',()=>
  assert.ok(!index.includes('jojo-home-cooler-original-20261125.jpg'));
  const home=read('src/editorial-home.tsx');
  assert.ok(home.includes('poster={poster} muted loop playsInline preload="none"'));
- assert.ok(home.includes('fetchPriority="high"'));
+ assert.ok(counter.includes('fetchPriority="high"'));
  const app=read('src/App.tsx');
  assert.ok(!app.includes('function Home(){'));
  assert.ok(!app.includes('function Products(){'));
@@ -243,3 +250,4 @@ test('How to Order hero supports uploaded looping video with a readable fallback
  assert.match(order,/showVideo&&<video/);
  assert.match(order,/Jeda video/);
 });
+

@@ -2,11 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-test('uploaded JOJO 3D cup is integrated without changing the existing hero',()=>{
+test('previous JOJO 3D cup remains available as an asset but the counter intro replaces its homepage section',()=>{
  const home=read('src/editorial-home.tsx');
- assert.ok(home.includes('<CupViewer/>'));
- assert.ok(home.indexOf('<CupViewer/>')>home.indexOf('className="jojo-paper jojo-picks"'));
- assert.ok(home.includes('/brands/jojo-home-cooler-original-20261125.jpg'));
+ assert.ok(!home.includes('<CupViewer/>'));
+ assert.ok(home.includes('<CounterHero/>'));
  const glb=readFileSync(new URL('../public/brands/3d/mango/jojo-mango.glb',import.meta.url));
  assert.equal(glb.subarray(0,4).toString(),'glTF');
  assert.ok(existsSync(new URL('../public/brands/3d/mango/jojo-mango-preview.webp',import.meta.url)));

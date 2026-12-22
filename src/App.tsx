@@ -89,7 +89,7 @@ function Header({path}:{path:string}){
  const left=nav.slice(0,3);
  const right=nav.slice(3);
  return <>
-  <header className={`header anna-header${scrolled?' is-scrolled':''}${compact&&!open?' is-compact':''}${open?' is-open':''}`}>
+  <header className={`header anna-header${path==='/'?' counter-header':''}${scrolled?' is-scrolled':''}${compact&&!open?' is-compact':''}${open?' is-open':''}`}>
    <div className="header-inner anna-header-inner">
     <nav className="anna-nav-side anna-nav-left" aria-label="Navigasi utama bagian kiri">{left.map(([label,href])=><a key={href} aria-current={path===href?'page':undefined} href={href}>{label}</a>)}</nav>
     <a className="anna-logo-link" href="/" aria-label="JOJO Juice, beranda"><Logo/></a>
@@ -152,3 +152,4 @@ export default function App(){
   return()=>cancelAnimationFrame(frame);
  },[path]);
  useEffect(()=>{document.title=(path==='/'?'JOJO Juice':(menuGroup?.title??path.slice(1).toUpperCase())+' — JOJO Juice')+' · '+JOJO_TAGLINE},[path,menuGroup]);return <><a className="skip-to-content" href="#main-content">LEWATI NAVIGASI</a><Header path={navPath}/><SiteMotion/><main id="main-content">{menuGroup?<MenuCategory group={menuGroup}/>:path==='/story'?<Story/>:path==='/menu'?<Menu/>:path==='/outlet'?<Outlet/>:path==='/contact'?<Contact/>:path==='/how-to-order'?<HowToOrder/>:path==='/'?<EditorialHome/>:<NotFound/>}</main><Footer/></>}
+

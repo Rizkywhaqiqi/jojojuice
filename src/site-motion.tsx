@@ -23,27 +23,7 @@ export default function SiteMotion(){
     const duration=isMobile?.58:.78;
     const distance=isMobile?16:28;
 
-    // Landing animation only for the first visible, photo-led hero.
-    const hero=root.querySelector<HTMLElement>('.jojo-editorial-hero');
-    if(hero){
-     const headline=hero.querySelector<HTMLElement>('h1');
-     const headingItems=Array.from(hero.querySelectorAll<HTMLElement>(
-      '.jojo-editorial-kicker,h1,p,.jojo-editorial-actions'
-     ));
-     if(headline){
-      gsap.fromTo(headingItems,
-       {autoAlpha:0,y:isMobile?18:35},
-       {autoAlpha:1,y:0,duration:.88,ease:'power3.out',
-        stagger:.12,delay:.08,clearProps:'opacity,visibility,transform'});
-     }
-     const photo=hero.querySelector<HTMLElement>('.jojo-editorial-hero-image');
-     if(photo){
-      gsap.fromTo(photo,
-       {scale:1.045},
-       {scale:1,duration:1.5,ease:'power2.out',clearProps:'transform'});
-     }
-    }
-
+    // The counter hero handles its own camera pullback; avoid overlapping GSAP transforms.
     // The rest of the routes use a restrained title entrance.
     root.querySelectorAll<HTMLElement>(
      '.catalog-intro h1,.how-order-hero h1,.jojo-page-hero h1'
@@ -106,3 +86,4 @@ export default function SiteMotion(){
  },[]);
  return null;
 }
+
