@@ -2,6 +2,7 @@ import {JOJO_TAGLINE, JOJO_TAGLINE_LEAD, JOJO_TAGLINE_END} from './brand-copy';
 import {useCoordinatedVideo} from './use-coordinated-video';
 import {JOJO_LINKS} from './jojo-links';
 import './editorial-home.css';
+import CupViewer from './jojo-cup-viewer';
 
 const picks=[
  {name:'DRAGON BALL',query:'Dragon Ball',tag:'Special Series',image:'/brands/jojo-dragon.webp',tone:'yellow'},
@@ -76,6 +77,8 @@ export default function EditorialHome(){
    </a>)}</div>
   </section>
 
+  <CupViewer/>
+
   <section className="jojo-gather" aria-labelledby="jojo-gather-title">
    <div className="jojo-gather-image"><img src="/brands/editorial/jojo-street-drink.webp" alt="Minuman JOJO Juice ungu ditampilkan di depan seorang teman yang sedang menikmati minuman" width="1200" height="1500" loading="lazy"/></div>
    <div className="jojo-gather-copy"><h2 id="jojo-gather-title">Cari <em>gerai JOJO</em></h2><p>Pilih kota untuk melihat cabang dan petunjuk arah.</p><a className="jojo-editorial-btn" href="/outlet">Lihat lokasi</a></div>
@@ -94,3 +97,4 @@ export default function EditorialHome(){
   <section className="jojo-last-call"><h2>Lagi butuh yang fresh? <em>JOJO aja.</em></h2><div className="jojo-editorial-actions"><a className="jojo-editorial-btn" href="/how-to-order">Cara pesan</a><a className="jojo-editorial-btn secondary" href={JOJO_LINKS.esb} target="_blank" rel="noopener noreferrer">Pesan lewat ESB</a></div><span className="jojo-last-small">{JOJO_TAGLINE.toUpperCase()} · JOJO JUICE</span></section>
  </div>;
 }
+

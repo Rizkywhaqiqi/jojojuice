@@ -1,0 +1,22 @@
+/* Independent viewer using JOJO's approved red, blue, white and yellow palette. */
+.jojo-cup-section{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(26px,6vw,90px);align-items:center;padding:clamp(48px,8vw,120px) max(6%,calc((100vw - 1320px)/2));background:var(--jojo-white,#fefefe);color:var(--jojo-text,#282828)}
+.jojo-cup-section .jojo-cup-kicker{color:var(--jojo-red-text,#b5121b);margin:0 0 16px}
+.jojo-cup-section .cup-copy h2{font-size:clamp(42px,6vw,91px);font-weight:900;line-height:.97;letter-spacing:-.055em;color:var(--jojo-red,#ed1c24);margin:0 0 22px}
+.jojo-cup-section .cup-copy h2 em{display:block;color:var(--jojo-red,#ed1c24)}
+.jojo-cup-section .cup-copy>p:not(.jojo-cup-kicker){font-size:1rem;line-height:1.65;color:var(--jojo-text,#282828);max-width:35ch;margin:0 0 18px}
+.jojo-cup-section .cup-copy .cup-model-note{font-size:.77rem!important}
+.jojo-cup-section .cup-panel{background:var(--jojo-blue,#39bfe7);border-radius:4px;padding:12px 18px 18px;min-width:0}
+.jojo-cup-section .cup-stage{position:relative;aspect-ratio:1.18;isolation:isolate;overflow:hidden}
+.jojo-cup-section .cup-canvas,.jojo-cup-section .cup-fallback{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;display:block}
+.jojo-cup-section .cup-canvas{opacity:0;pointer-events:none}
+.jojo-cup-section .cup-canvas.is-ready{opacity:1;pointer-events:auto;cursor:grab;touch-action:none}
+.jojo-cup-section .cup-canvas.is-ready:active{cursor:grabbing}
+.jojo-cup-section .cup-fallback[hidden]{display:none}
+.jojo-cup-section .cup-shadow{position:absolute;bottom:14%;left:20%;width:60%;height:12%;background:radial-gradient(ellipse,#142e4c45,transparent 70%)}
+.jojo-cup-section .cup-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.jojo-cup-section .cup-controls button{min-width:44px;min-height:44px;border-radius:50px;border:1px solid #262626;background:var(--jojo-white,#fefefe);color:#262626;font-size:1.15rem;font-weight:800}
+.jojo-cup-section .cup-controls button:hover:not(:disabled){background:var(--jojo-yellow,#ffc103)}
+.jojo-cup-section .cup-controls button:disabled{opacity:.45;cursor:default}
+.jojo-cup-section .cup-controls .cup-reset{font-size:.8rem;padding:0 18px}
+.jojo-cup-section .cup-status{text-align:center;font-size:.78rem;color:#262626;margin:12px 0 0}
+@media(max-width:760px){.jojo-cup-section{grid-template-columns:1fr;gap:16px;padding:48px 6%}.jojo-cup-section .cup-stage{aspect-ratio:1.12}.jojo-cup-section .cup-panel{padding:8px 10px 14px}.jojo-cup-section .cup-copy h2{font-size:clamp(43px,12vw,72px)}}
