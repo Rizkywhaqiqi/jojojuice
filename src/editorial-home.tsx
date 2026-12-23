@@ -27,6 +27,8 @@ const subscribeMobile=(notify:()=>void)=>{const media=window.matchMedia(mobileQu
 const getMobile=()=>window.matchMedia(mobileQuery).matches;
 export default function EditorialHome(){
  const mobile=useSyncExternalStore(subscribeMobile,getMobile,()=>false);
+ // Video three is shared by the desktop outdoor section and the mobile outlet section.
+ const outdoorsVideo=<JOJOMomentVideo source="/media/jojo-moments-2.mp4" poster="/media/jojo-moments-2-poster.webp" label="Video JOJO Juice bersama teman di luar ruangan"/>;
  const sections={
   counter:<CounterHero/>,
   film:<JOJOFilm/>,
@@ -55,7 +57,7 @@ export default function EditorialHome(){
 
   outdoors:<section className="jojo-full-bleed-film" aria-label="Video JOJO bersama teman di luar ruangan">
    <div className="jojo-tropical-feature-photo jojo-tropical-video" aria-label="Momen JOJO bersama teman">
-    <JOJOMomentVideo source="/media/jojo-moments-2.mp4" poster="/media/jojo-moments-2-poster.webp" label="Video JOJO Juice bersama teman di luar ruangan"/>
+    {outdoorsVideo}
    </div>
   </section>,
 
@@ -71,7 +73,7 @@ export default function EditorialHome(){
   </section>,
 
   gather:<section className="jojo-gather" aria-labelledby="jojo-gather-title">
-   <div className="jojo-gather-image"><img src="/brands/editorial/jojo-street-drink.webp" alt="Minuman JOJO Juice ungu ditampilkan di depan seorang teman yang sedang menikmati minuman" width="1200" height="1500" loading="lazy"/></div>
+   <div className={mobile?'jojo-gather-image jojo-gather-video':'jojo-gather-image'}>{mobile?outdoorsVideo:<img src="/brands/editorial/jojo-street-drink.webp" alt="Minuman JOJO Juice ungu ditampilkan di depan seorang teman yang sedang menikmati minuman" width="1200" height="1500" loading="lazy"/>}</div>
    <div className="jojo-gather-copy"><h2 id="jojo-gather-title">Cari <em>gerai JOJO</em></h2><p>Pilih kota untuk melihat cabang dan petunjuk arah.</p><a className="jojo-editorial-btn" href="/outlet">Lihat lokasi</a></div>
   </section>,
 
@@ -89,7 +91,7 @@ export default function EditorialHome(){
  };
  // Change real DOM order on mobile, not just CSS order, so keyboard and screen reader order agree.
  const desktopOrder=['counter','film','welcome','city','everyday','outdoors','picks','gather','community','closing'] as const;
- const mobileOrder=['counter','welcome','picks','film','everyday','city','outdoors','gather','community','closing'] as const;
+ const mobileOrder=['counter','welcome','film','everyday','city','picks','gather','community','closing'] as const;
  return <div className="jojo-editorial">{(mobile?mobileOrder:desktopOrder).map(key=><Fragment key={key}>{sections[key]}</Fragment>)}</div>;
 }
 

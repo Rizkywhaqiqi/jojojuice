@@ -78,7 +78,7 @@ test('two uploaded JOJO moments silently loop in Home instead of Story',()=>{
  const everydayStart=home.indexOf('<section className="jojo-tropical-feature');
  const favoritesStart=home.indexOf('<section className="jojo-paper jojo-picks"');
  const firstClip=home.indexOf('source="/media/jojo-moments-1.mp4"');
- const secondClip=home.indexOf('source="/media/jojo-moments-2.mp4"');
+ const secondClip=home.indexOf('{outdoorsVideo}',everydayStart);
  const welcomeHeading=home.indexOf('id="jojo-tropical-title"');
  const everydayHeading=home.indexOf('id="jojo-feature-title"');
  assert.ok(welcomeStart<welcomeHeading&&welcomeHeading<firstClip&&firstClip<everydayStart);
@@ -162,7 +162,8 @@ test('homepage has four full-width, alternating editorial sections',()=>{
  const citySection=home.slice(city,everyday);
  const outdoorsSection=home.slice(outdoors,favorites);
  assert.ok(citySection.includes('source="/media/jojo-moments-1.mp4"'));
- assert.ok(outdoorsSection.includes('source="/media/jojo-moments-2.mp4"'));
+ assert.ok(outdoorsSection.includes('{outdoorsVideo}'));
+ assert.ok(home.includes('const outdoorsVideo=<JOJOMomentVideo source="/media/jojo-moments-2.mp4"'));
  assert.ok(!home.slice(welcome,city).includes('<JOJOMomentVideo'));
  assert.ok(!home.slice(everyday,outdoors).includes('<JOJOMomentVideo'));
  const fix=css.slice(css.indexOf('/* Full-bleed editorial rhythm'));

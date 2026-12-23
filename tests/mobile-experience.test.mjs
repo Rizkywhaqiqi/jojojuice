@@ -11,11 +11,11 @@ test('mobile navigation exposes real menu, location and ordering destinations; d
  assert.match(dock,/aria-current=/);assert.match(app,/\.skip-to-content,\.jojo-mobile-nav/);
  assert.match(app,/<MobileNav path=\{navPath\}\/>/);
 });
-test('mobile reading order moves picks before editorial videos while preserving desktop order',()=>{
+test('mobile places the first video after the Pontianak introduction and preserves desktop order',()=>{
  const home=read('src/editorial-home.tsx');
  assert.match(home,/useSyncExternalStore/);
  assert.match(home,/desktopOrder=\['counter','film','welcome','city','everyday','outdoors','picks','gather','community','closing'\]/);
- assert.match(home,/mobileOrder=\['counter','welcome','picks','film','everyday','city','outdoors','gather','community','closing'\]/);
+ assert.match(home,/mobileOrder=\['counter','welcome','film','everyday','city','picks','gather','community','closing'\]/);
  assert.match(home,/<Fragment key=\{key\}>\{sections\[key\]\}<\/Fragment>/);
  assert.match(home,/className="jojo-mobile-menu-link" href="\/menu"/);
 });
@@ -35,4 +35,12 @@ test('mobile motion keeps product cards immediately visible and honors reduced m
  assert.match(motion,/if\(isMobile&&node.matches\('\.jojo-pick,\.jojo-community-photos a'\)\)return/);
  assert.match(motion,/isMobile\?\{y:distance\}:\{autoAlpha:0,y:distance\}/);
  assert.match(motion,/if\(!isMobile\)root.querySelectorAll<HTMLElement>\('\.jojo-full-bleed-film'\)/);
+});
+
+test('mobile moves video three into outlet media without duplicating the clip or desktop photo',()=>{
+ const home=read('src/editorial-home.tsx'),css=read('src/mobile-experience.css');
+ assert.equal((home.match(/source="\/media\/jojo-moments-2\.mp4"/g)??[]).length,1);
+ assert.match(home,/const outdoorsVideo=<JOJOMomentVideo source="\/media\/jojo-moments-2\.mp4"/);
+ assert.match(home,/\{mobile\?outdoorsVideo:<img src="\/brands\/editorial\/jojo-street-drink\.webp"/);
+ assert.match(css,/\.jojo-gather-video\{aspect-ratio:16\/9/);
 });

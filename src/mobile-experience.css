@@ -83,6 +83,9 @@
  .jojo-editorial .jojo-gather{min-height:0;grid-template-columns:1fr}
  .jojo-gather-image{min-height:0;aspect-ratio:16/10}
  .jojo-gather-image>img{object-position:center 42%}
+ .jojo-gather-video{aspect-ratio:16/9;background:#20211f}
+ .jojo-gather-video>video{object-fit:contain;object-position:center}
+ .jojo-gather-video::after{display:none}
  .jojo-gather-copy{padding:27px var(--jojo-mobile-gutter) 32px;gap:11px}
  .jojo-editorial .jojo-gather-copy h2{font-size:clamp(38px,10vw,56px);margin:0;text-align:left;max-width:14ch}
  .jojo-editorial .jojo-gather-copy p{font-size:15px;line-height:1.55;color:#FEFEFE}
