@@ -49,7 +49,7 @@ function Header({path}:{path:string}){
   const dialog=overlayRef.current;
   const previousOverflow=document.body.style.overflow;
   // Hide all background content from pointer, keyboard and assistive-technology navigation.
-  const background=Array.from(document.querySelectorAll<HTMLElement>('.anna-header,#main-content,.jojo-site-footer,.skip-to-content'));
+  const background=Array.from(document.querySelectorAll<HTMLElement>('.anna-header,#main-content,.jojo-site-footer,.skip-to-content,.jojo-mobile-nav'));
   const oldInert=background.map(node=>({node,inert:node.inert}));
   document.body.style.overflow='hidden';
   background.forEach(node=>{node.inert=true});
@@ -109,6 +109,12 @@ function Header({path}:{path:string}){
   </div>}
  </>;
 }
+function MobileNav({path}:{path:string}){
+ const destinations=[['Beranda','/'],['Menu','/menu'],['Gerai','/outlet'],['Pesan','/how-to-order']];
+ return <nav className="jojo-mobile-nav" aria-label="Navigasi cepat mobile">
+  {destinations.map(([label,href])=><a key={href} href={href==='/menu'?'/menu#pilihan-menu':href==='/how-to-order'?'/how-to-order#order-platforms':href} aria-current={path===href?'page':undefined} className={href==='/how-to-order'?'jojo-mobile-order':undefined}>{label}</a>)}
+ </nav>;
+}
 function Footer(){return <footer className="jojo-site-footer">
  <div className="jojo-footer-top"><div className="jojo-footer-brand"><a href="/" aria-label="Kembali ke beranda JOJO"><Logo/></a><span>PONTIANAK · EST. 2007</span></div><div className="jojo-footer-links"><span className="jojo-footer-label">Halaman</span><nav aria-label="Navigasi footer">{nav.map(([label,href])=><a href={href} key={href}>{label}</a>)}</nav></div><div className="jojo-footer-connect"><span className="jojo-footer-label">Kontak</span><a href={IG} target="_blank" rel="noopener noreferrer">INSTAGRAM</a><a href={JOJO_LINKS.whatsapp} target="_blank" rel="noopener noreferrer">WHATSAPP</a><a className="jojo-footer-order" href={JOJO_LINKS.esb} target="_blank" rel="noopener noreferrer">Pesan lewat ESB</a></div></div>
  <div className="jojo-footer-bottom"><span>© {new Date().getFullYear()} JOJO JUICE</span><span>{JOJO_TAGLINE.toUpperCase()}</span></div>
@@ -151,5 +157,5 @@ export default function App(){
   });
   return()=>cancelAnimationFrame(frame);
  },[path]);
- useEffect(()=>{document.title=(path==='/'?'JOJO Juice':(menuGroup?.title??path.slice(1).toUpperCase())+' — JOJO Juice')+' · '+JOJO_TAGLINE},[path,menuGroup]);return <><a className="skip-to-content" href="#main-content">LEWATI NAVIGASI</a><Header path={navPath}/><SiteMotion/><main id="main-content">{menuGroup?<MenuCategory group={menuGroup}/>:path==='/story'?<Story/>:path==='/menu'?<Menu/>:path==='/outlet'?<Outlet/>:path==='/contact'?<Contact/>:path==='/how-to-order'?<HowToOrder/>:path==='/'?<EditorialHome/>:<NotFound/>}</main><Footer/></>}
+ useEffect(()=>{document.title=(path==='/'?'JOJO Juice':(menuGroup?.title??path.slice(1).toUpperCase())+' — JOJO Juice')+' · '+JOJO_TAGLINE},[path,menuGroup]);return <><a className="skip-to-content" href="#main-content">LEWATI NAVIGASI</a><Header path={navPath}/><SiteMotion/><main id="main-content">{menuGroup?<MenuCategory group={menuGroup}/>:path==='/story'?<Story/>:path==='/menu'?<Menu/>:path==='/outlet'?<Outlet/>:path==='/contact'?<Contact/>:path==='/how-to-order'?<HowToOrder/>:path==='/'?<EditorialHome/>:<NotFound/>}</main><Footer/><MobileNav path={navPath}/></>}
 

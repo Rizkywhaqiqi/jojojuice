@@ -18,8 +18,9 @@ export default function SiteMotion(){
   gsap.registerPlugin(ScrollTrigger);
   const media=gsap.matchMedia();
   const context=gsap.context(()=>{
-   media.add('(prefers-reduced-motion: no-preference)',()=>{
-    const isMobile=window.matchMedia('(max-width: 760px)').matches;
+   media.add({motion:'(prefers-reduced-motion: no-preference)',mobile:'(max-width: 760px)',desktop:'(min-width: 761px)'},({conditions})=>{
+    if(!conditions?.motion)return;
+    const isMobile=Boolean(conditions.mobile);
     const duration=isMobile?.58:.78;
     const distance=isMobile?16:28;
 
@@ -53,6 +54,9 @@ export default function SiteMotion(){
      '.how-order-head','.how-order-step','.how-order-help > div'
     ].join(',');
     root.querySelectorAll<HTMLElement>(selector).forEach((node,index)=>{
+     // Do not hide products, navigation or content on a small touch screen while scrolling.
+     // Cards remain immediately usable; only light position shifts enhance the mobile reading rhythm.
+     if(isMobile&&node.matches('.jojo-pick,.jojo-community-photos a'))return;
      const top=node.getBoundingClientRect().top;
      const settings={
       autoAlpha:1,
@@ -63,9 +67,9 @@ export default function SiteMotion(){
       clearProps:'opacity,visibility,transform'
      };
      if(top<window.innerHeight*.86){
-      gsap.fromTo(node,{autoAlpha:0,y:distance},settings);
+      gsap.fromTo(node,isMobile?{y:distance}:{autoAlpha:0,y:distance},settings);
      }else{
-      gsap.fromTo(node,{autoAlpha:0,y:distance},{
+      gsap.fromTo(node,isMobile?{y:distance}:{autoAlpha:0,y:distance},{
        ...settings,
        scrollTrigger:{trigger:node,start:'top 92%',once:true}
       });
@@ -74,7 +78,7 @@ export default function SiteMotion(){
 
     // Full-width video sections softly fade in without moving or scaling
     // the playing <video>, protecting the approved 16:9 layout and loop.
-    root.querySelectorAll<HTMLElement>('.jojo-full-bleed-film').forEach(film=>{
+    if(!isMobile)root.querySelectorAll<HTMLElement>('.jojo-full-bleed-film').forEach(film=>{
      gsap.fromTo(film,{opacity:.7},{opacity:1,duration:.95,ease:'power1.out',
       scrollTrigger:{trigger:film,start:'top 90%',once:true},
       clearProps:'opacity'});
