@@ -78,11 +78,11 @@ test('two uploaded JOJO moments silently loop in Home instead of Story',()=>{
  const everydayStart=home.indexOf('<section className="jojo-tropical-feature');
  const favoritesStart=home.indexOf('<section className="jojo-paper jojo-picks"');
  const firstClip=home.indexOf('source="/media/jojo-moments-1.mp4"');
- const secondClip=home.indexOf('{outdoorsVideo}',everydayStart);
+ const secondClip=home.indexOf('source="/media/jojo-moments-2.mp4"');
  const welcomeHeading=home.indexOf('id="jojo-tropical-title"');
  const everydayHeading=home.indexOf('id="jojo-feature-title"');
- assert.ok(welcomeStart<welcomeHeading&&welcomeHeading<firstClip&&firstClip<everydayStart);
- assert.ok(everydayStart<everydayHeading&&everydayHeading<secondClip&&secondClip<favoritesStart);
+ assert.ok(welcomeStart<welcomeHeading&&welcomeHeading<everydayStart&&everydayStart<firstClip);
+ assert.ok(everydayStart<everydayHeading&&everydayHeading<firstClip&&firstClip<favoritesStart&&favoritesStart<secondClip);
  assert.ok(!home.includes('jojo-tropical-video-pair'));
  assert.ok(home.includes('const ref=useCoordinatedVideo()'));
  const coordinator=read('src/use-coordinated-video.ts');
@@ -129,7 +129,7 @@ test('new JOJO lifestyle, freshness and outlet editorial photo sets render in in
  assert.ok(app.includes('<StoryNature/>')&&app.includes('<StoryStreet/>'));
  assert.ok(app.includes('<OutletExperience/>'));
  assert.ok(app.includes('image="editorial/jojo-interior-space.webp"'));
- assert.ok(home.includes('/brands/editorial/jojo-street-drink.webp'));
+ assert.ok(gallery.includes('jojo-street-drink.webp'));
  for(const name of [
   'jojo-street-drink','jojo-street-overhead',
   'jojo-street-moment','jojo-street-moving','jojo-avocado-harvest',
@@ -149,23 +149,19 @@ test('existing looping homepage videos remain untouched by new visual galleries'
  assert.ok(!read('src/jojo-editorial-gallery.tsx').includes('<video'));
 });
 
-test('homepage has four full-width, alternating editorial sections',()=>{
+test('homepage editorial sections follow the mobile sequence at every viewport',()=>{
  const home=read('src/editorial-home.tsx');
  const css=read('src/editorial-home.css');
+ assert.match(home,/sectionOrder=\['counter','welcome','film','everyday','city','picks','gather','community','closing'\]/);
  const welcome=home.indexOf('<section className="jojo-tropical-story"');
- const city=home.indexOf('<section className="jojo-full-bleed-film"',welcome);
  const everyday=home.indexOf('<section className="jojo-tropical-feature jojo-tropical-feature-video"');
- const outdoors=home.indexOf('<section className="jojo-full-bleed-film"',city+1);
+ const city=home.indexOf('<section className="jojo-full-bleed-film"');
  const favorites=home.indexOf('<section className="jojo-paper jojo-picks"');
- assert.ok(welcome>=0 && welcome<city && city<everyday && everyday<outdoors && outdoors<favorites);
- assert.equal((home.match(/<section className="jojo-full-bleed-film"/g)??[]).length,2);
- const citySection=home.slice(city,everyday);
- const outdoorsSection=home.slice(outdoors,favorites);
- assert.ok(citySection.includes('source="/media/jojo-moments-1.mp4"'));
- assert.ok(outdoorsSection.includes('{outdoorsVideo}'));
- assert.ok(home.includes('const outdoorsVideo=<JOJOMomentVideo source="/media/jojo-moments-2.mp4"'));
- assert.ok(!home.slice(welcome,city).includes('<JOJOMomentVideo'));
- assert.ok(!home.slice(everyday,outdoors).includes('<JOJOMomentVideo'));
+ const gather=home.indexOf('<section className="jojo-gather"');
+ assert.ok(welcome>=0 && welcome<everyday && everyday<city && city<favorites && favorites<gather);
+ assert.equal((home.match(/<section className="jojo-full-bleed-film"/g)??[]).length,1);
+ assert.ok(home.slice(city,favorites).includes('source="/media/jojo-moments-1.mp4"'));
+ assert.ok(home.slice(gather).includes('source="/media/jojo-moments-2.mp4"'));
  const fix=css.slice(css.indexOf('/* Full-bleed editorial rhythm'));
  assert.ok(fix.includes('display:block'));
  assert.ok(fix.includes('width:100%'));
@@ -174,16 +170,17 @@ test('homepage has four full-width, alternating editorial sections',()=>{
  assert.ok(fix.includes('object-fit:contain'));
 });
 
-test('Gather section uses the official lifestyle drink photo without yellow slogan badge',()=>{
+test('Gather section uses the third looping video without cropping or slogan badge',()=>{
  const home=read('src/editorial-home.tsx');
+ const css=read('src/editorial-home.css');
  const start=home.indexOf('<section className="jojo-gather"');
  const end=home.indexOf('</section>',start);
  assert.ok(start>=0&&end>start);
  const section=home.slice(start,end);
- assert.ok(section.includes('/brands/editorial/jojo-street-drink.webp'));
+ assert.ok(section.includes('source="/media/jojo-moments-2.mp4"'));
  assert.ok(!section.includes('jojo-gather-stamp'));
  assert.ok(!section.includes('GOOD TIMES'));
- assert.ok(existsSync(new URL('../public/brands/editorial/jojo-street-drink.webp',import.meta.url)));
+ assert.match(css,/\.jojo-gather-video>video\{object-fit:contain/);
  assert.ok(section.includes('Cari <em>gerai JOJO'));
 });
 

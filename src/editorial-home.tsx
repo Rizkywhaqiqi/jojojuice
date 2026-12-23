@@ -1,4 +1,4 @@
-import {Fragment,useSyncExternalStore} from 'react';
+import {Fragment} from 'react';
 import {JOJO_TAGLINE} from './brand-copy';
 import CounterHero from './jojo-counter-hero';
 import {useCoordinatedVideo} from './use-coordinated-video';
@@ -22,16 +22,9 @@ function JOJOMomentVideo({source,poster,label}:{source:string;poster:string;labe
 }
 function JOJOFilm(){return <section className="jojo-film" aria-label="Film pendek JOJO Juice"><div className="jojo-film-stage"><JOJOVideo label="Film produk minuman segar JOJO Juice"/></div></section>}
 
-const mobileQuery='(max-width: 760px)';
-const subscribeMobile=(notify:()=>void)=>{const media=window.matchMedia(mobileQuery);media.addEventListener('change',notify);return()=>media.removeEventListener('change',notify)};
-const getMobile=()=>window.matchMedia(mobileQuery).matches;
 export default function EditorialHome(){
- const mobile=useSyncExternalStore(subscribeMobile,getMobile,()=>false);
- // Video three is shared by the desktop outdoor section and the mobile outlet section.
- const outdoorsVideo=<JOJOMomentVideo source="/media/jojo-moments-2.mp4" poster="/media/jojo-moments-2-poster.webp" label="Video JOJO Juice bersama teman di luar ruangan"/>;
  const sections={
   counter:<CounterHero/>,
-  film:<JOJOFilm/>,
 
   welcome:<section className="jojo-tropical-story" aria-labelledby="jojo-tropical-title">
    <div className="jojo-tropical-content">
@@ -41,11 +34,7 @@ export default function EditorialHome(){
    </div>
   </section>,
 
-  city:<section className="jojo-full-bleed-film" aria-label="Video JOJO saat jalan-jalan di kota">
-   <div className="jojo-tropical-photo jojo-tropical-video" aria-label="Momen JOJO di kota">
-    <JOJOMomentVideo source="/media/jojo-moments-1.mp4" poster="/media/jojo-moments-1-poster.webp" label="Video JOJO Juice saat jalan-jalan di kota"/>
-   </div>
-  </section>,
+  film:<JOJOFilm/>,
 
   everyday:<section className="jojo-tropical-feature jojo-tropical-feature-video" aria-labelledby="jojo-feature-title">
    <div className="jojo-tropical-feature-copy">
@@ -55,9 +44,9 @@ export default function EditorialHome(){
    </div>
   </section>,
 
-  outdoors:<section className="jojo-full-bleed-film" aria-label="Video JOJO bersama teman di luar ruangan">
-   <div className="jojo-tropical-feature-photo jojo-tropical-video" aria-label="Momen JOJO bersama teman">
-    {outdoorsVideo}
+  city:<section className="jojo-full-bleed-film" aria-label="Video JOJO saat jalan-jalan di kota">
+   <div className="jojo-tropical-photo jojo-tropical-video" aria-label="Momen JOJO di kota">
+    <JOJOMomentVideo source="/media/jojo-moments-1.mp4" poster="/media/jojo-moments-1-poster.webp" label="Video JOJO Juice saat jalan-jalan di kota"/>
    </div>
   </section>,
 
@@ -73,7 +62,7 @@ export default function EditorialHome(){
   </section>,
 
   gather:<section className="jojo-gather" aria-labelledby="jojo-gather-title">
-   <div className={mobile?'jojo-gather-image jojo-gather-video':'jojo-gather-image'}>{mobile?outdoorsVideo:<img src="/brands/editorial/jojo-street-drink.webp" alt="Minuman JOJO Juice ungu ditampilkan di depan seorang teman yang sedang menikmati minuman" width="1200" height="1500" loading="lazy"/>}</div>
+   <div className="jojo-gather-image jojo-gather-video"><JOJOMomentVideo source="/media/jojo-moments-2.mp4" poster="/media/jojo-moments-2-poster.webp" label="Video JOJO Juice bersama teman di luar ruangan"/></div>
    <div className="jojo-gather-copy"><h2 id="jojo-gather-title">Cari <em>gerai JOJO</em></h2><p>Pilih kota untuk melihat cabang dan petunjuk arah.</p><a className="jojo-editorial-btn" href="/outlet">Lihat lokasi</a></div>
   </section>,
 
@@ -89,9 +78,7 @@ export default function EditorialHome(){
 
   closing:<section className="jojo-last-call"><h2>Lagi butuh yang fresh? <em>JOJO aja.</em></h2><div className="jojo-editorial-actions"><a className="jojo-editorial-btn" href="/how-to-order">Cara pesan</a><a className="jojo-editorial-btn secondary" href={JOJO_LINKS.esb} target="_blank" rel="noopener noreferrer">Pesan lewat ESB</a></div><span className="jojo-last-small">{JOJO_TAGLINE.toUpperCase()} · JOJO JUICE</span></section>,
  };
- // Change real DOM order on mobile, not just CSS order, so keyboard and screen reader order agree.
- const desktopOrder=['counter','film','welcome','city','everyday','outdoors','picks','gather','community','closing'] as const;
- const mobileOrder=['counter','welcome','film','everyday','city','picks','gather','community','closing'] as const;
- return <div className="jojo-editorial">{(mobile?mobileOrder:desktopOrder).map(key=><Fragment key={key}>{sections[key]}</Fragment>)}</div>;
+ // One DOM order across viewport sizes; CSS retains each responsive layout.
+ const sectionOrder=['counter','welcome','film','everyday','city','picks','gather','community','closing'] as const;
+ return <div className="jojo-editorial">{sectionOrder.map(key=><Fragment key={key}>{sections[key]}</Fragment>)}</div>;
 }
-

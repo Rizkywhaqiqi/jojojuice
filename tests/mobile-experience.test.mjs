@@ -11,11 +11,11 @@ test('mobile navigation exposes real menu, location and ordering destinations; d
  assert.match(dock,/aria-current=/);assert.match(app,/\.skip-to-content,\.jojo-mobile-nav/);
  assert.match(app,/<MobileNav path=\{navPath\}\/>/);
 });
-test('mobile places the first video after the Pontianak introduction and preserves desktop order',()=>{
+test('desktop and mobile share the exact homepage section order',()=>{
  const home=read('src/editorial-home.tsx');
- assert.match(home,/useSyncExternalStore/);
- assert.match(home,/desktopOrder=\['counter','film','welcome','city','everyday','outdoors','picks','gather','community','closing'\]/);
- assert.match(home,/mobileOrder=\['counter','welcome','film','everyday','city','picks','gather','community','closing'\]/);
+ assert.match(home,/sectionOrder=\['counter','welcome','film','everyday','city','picks','gather','community','closing'\]/);
+ assert.match(home,/sectionOrder\.map\(key=>/);
+ assert.doesNotMatch(home,/desktopOrder|mobileOrder|useSyncExternalStore/);
  assert.match(home,/<Fragment key=\{key\}>\{sections\[key\]\}<\/Fragment>/);
  assert.match(home,/className="jojo-mobile-menu-link" href="\/menu"/);
 });
@@ -37,10 +37,9 @@ test('mobile motion keeps product cards immediately visible and honors reduced m
  assert.match(motion,/if\(!isMobile\)root.querySelectorAll<HTMLElement>\('\.jojo-full-bleed-film'\)/);
 });
 
-test('mobile moves video three into outlet media without duplicating the clip or desktop photo',()=>{
+test('both layouts use video three once in the outlet section',()=>{
  const home=read('src/editorial-home.tsx'),css=read('src/mobile-experience.css');
  assert.equal((home.match(/source="\/media\/jojo-moments-2\.mp4"/g)??[]).length,1);
- assert.match(home,/const outdoorsVideo=<JOJOMomentVideo source="\/media\/jojo-moments-2\.mp4"/);
- assert.match(home,/\{mobile\?outdoorsVideo:<img src="\/brands\/editorial\/jojo-street-drink\.webp"/);
+ assert.match(home,/className="jojo-gather-image jojo-gather-video"><JOJOMomentVideo source="\/media\/jojo-moments-2\.mp4"/);
  assert.match(css,/\.jojo-gather-video\{aspect-ratio:16\/9/);
 });

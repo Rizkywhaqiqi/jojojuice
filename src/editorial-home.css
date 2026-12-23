@@ -470,3 +470,13 @@
  .jojo-editorial .jojo-pick:first-child{grid-row:auto}
  .jojo-editorial .jojo-pick:not(:first-child){grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}
 }
+
+/* Shared outlet video: preserve the whole frame on desktop as on mobile. */
+.jojo-editorial .jojo-gather-video{background:#20211f}
+.jojo-editorial .jojo-gather-video>video{object-fit:contain;object-position:center}
+.jojo-editorial .jojo-gather-video::after{display:none}
+@media(min-width:901px){
+ .jojo-editorial .jojo-gather:has(.jojo-gather-video){min-height:0;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+ .jojo-editorial .jojo-gather-video{width:100%;min-width:0;min-height:0;aspect-ratio:16/9;align-self:center}
+ .jojo-editorial .jojo-gather:has(.jojo-gather-video) .jojo-gather-copy{padding-block:clamp(40px,5vw,80px)}
+}
