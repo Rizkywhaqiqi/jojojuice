@@ -15,8 +15,6 @@ export default function CounterHero(){
  const [intro,setIntro]=useState(false);
  const [progress,setProgress]=useState(0);
  const [stage,setStage]=useState('Menyiapkan pengalaman JOJO');
- const [slow,setSlow]=useState(false);
- const skip=useRef<()=>void>(()=>{});
  const [mode,setMode]=useState<'loading'|'live'|'photo'>('loading');
  const canvas=useRef<HTMLCanvasElement>(null),anchors=useRef<Record<string,HTMLElement|null>>({}),api=useRef<CounterControls|null>(null);
  useEffect(()=>{
@@ -30,19 +28,20 @@ export default function CounterHero(){
   if(!canvas.current)return;
   let active=true;
   const fallback=()=>{if(!active)return;abort.abort();clearTimeout(timer);clearTimeout(reveal);api.current=null;setMode('photo');setIntro(false);Object.values(anchors.current).forEach(node=>{if(node){node.style.removeProperty('left');node.style.removeProperty('top')}})};
-  skip.current=fallback;
-  const slowTimer=setTimeout(()=>setSlow(true),6500);
-  timer=setTimeout(fallback,25000);
+  // No text or button on the splash. The deadline prevents a stalled asset from trapping visitors.
+  timer=setTimeout(fallback,18000);
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!api.current)fallback()};
+  window.addEventListener('keydown',escape);
   import('./jojo-counter-scene').then(({createCounterScene})=>{
    if(abort.signal.aborted||!canvas.current)return;
    return createCounterScene({canvas:canvas.current,anchors:anchors.current,signal:abort.signal,
     onProgress:(value,label)=>{if(active&&!abort.signal.aborted){setProgress(value);setStage(label)}},
-    onReady:controls=>{if(!active||abort.signal.aborted)return;clearTimeout(timer);clearTimeout(slowTimer);api.current=controls;
+    onReady:controls=>{if(!active||abort.signal.aborted)return;clearTimeout(timer);api.current=controls;
       setProgress(100);setIntro(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);setMode('live');
       reveal=setTimeout(()=>{if(active&&!abort.signal.aborted)controls.replay()},350)},
     onMotion:setIntro,onFailure:fallback});
   }).catch(fallback);
-  return()=>{active=false;clearTimeout(timer);clearTimeout(slowTimer);clearTimeout(reveal);abort.abort()};
+  return()=>{active=false;clearTimeout(timer);clearTimeout(reveal);window.removeEventListener('keydown',escape);abort.abort()};
  },[]);
  useEffect(()=>{
   if(mode!=='loading')return;
@@ -55,9 +54,7 @@ export default function CounterHero(){
   {createPortal(<div className={`jojo-preloader${mode==='loading'?'':' is-dismissed'}`} aria-hidden={mode!=='loading'} role="status" aria-live="polite">
    <div className="jojo-preloader-content">
     <img src="/brands/jojo-loader.webp" alt="JOJO" width="112" height="112" fetchPriority="high" />
-    <div className="jojo-preloader-track" role="progressbar" aria-label={stage} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{width:`${progress}%`}}/></div>
-    <p>{stage} <span>{progress}%</span></p>
-    {slow&&mode==='loading'&&<button type="button" onClick={()=>skip.current()}>Lanjut tanpa 3D</button>}
+    <div className="jojo-preloader-track" role="progressbar" aria-label={stage} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{transform:`scaleX(${progress/100})`}}/></div>
    </div>
   </div>,document.body)}
   <div className="counter-scene">

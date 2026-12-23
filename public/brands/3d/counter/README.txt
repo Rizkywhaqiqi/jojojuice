@@ -16,5 +16,5 @@ environment, real fixtures, shadow map and local contact shading.
 Camera travels from near the display to medium cup and then front of bar.
 The branded readiness gate waits for all parts, model parsing, material
 generation, warm rendering and shader compilation before starting the intro.
-User can continue without 3D on slow connections; automatic fallback at 25s.
+The splash displays only JOJO mascot logo and actual progress. Automatic fallback at 18s; Escape also dismisses the gate. Motion uses bounded frame intervals, adaptive render resolution, a full-resolution resting frame, and single-pass Fresnel glass rather than an extra room render. The same original UV-mapped geometry is retained.
 No original OBJ is deployed. room.json lists the gzip parts in order.

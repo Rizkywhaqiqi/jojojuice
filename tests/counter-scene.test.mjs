@@ -13,13 +13,13 @@ test('single scene preserves real depth, lighting and shadows; no full-room phot
  const scene=read('src/jojo-counter-scene.js'), materials=read('src/jojo-counter-materials.js');
  for(const str of ['PerspectiveCamera','GLTFLoader','DecompressionStream','shadowMap.enabled=true','castShadow=true','receiveShadow=true','PMREMGenerator','scene.add(cup)','renderer.render(scene,camera)','PointLight','contact'])assert.ok(scene.includes(str),str);
  assert.doesNotMatch(scene,/clearDepth|counterProjection|productScene|blurTarget|onBeforeCompile/);
- assert.match(materials,/MeshPhysicalMaterial/);assert.match(materials,/TV__3/);assert.match(materials,/transmission:1/);
+ assert.match(materials,/MeshPhysicalMaterial/);assert.match(materials,/TV__3/);assert.match(materials,/transmission:0/);assert.match(materials,/glassRim/);
 });
 test('readiness gate waits for download, model parse and render warm-up, with a failure escape',()=>{
  const scene=read('src/jojo-counter-scene.js'),home=read('src/jojo-counter-hero.tsx');
  for(const str of ['Promise.all','room.json','compileAsync','getContext().finish()','onProgress(100','onReady'])assert.ok(scene.includes(str),str);
  assert.ok(scene.indexOf('getContext().finish()')<scene.lastIndexOf('onReady('));
- for(const str of ['createPortal','jojo-preloader','jojo-loader.webp','aria-valuenow','setMode(\'photo\')','Lanjut tanpa 3D','controls.replay()','AbortController'])assert.ok(home.includes(str),str);
+ for(const str of ['createPortal','jojo-preloader','jojo-loader.webp','aria-valuenow','setMode(\'photo\')','setTimeout(fallback,18000)','controls.replay()','AbortController'])assert.ok(home.includes(str),str);
  assert.ok(existsSync(new URL('../public/brands/jojo-loader.webp',import.meta.url)));
 });
 test('intro physically moves from near menu through a medium cup shot to calibrated bar',()=>{
@@ -27,7 +27,7 @@ test('intro physically moves from near menu through a medium cup shot to calibra
  const a=s.match(/menuShotPosition=new THREE.Vector3\(([^)]+)\)/)[1].split(',').map(Number);
  const b=s.match(/medium=new THREE.Vector3\(([^)]+)\)/)[1].split(',').map(Number);
  const c=Number(s.match(/z:([\d.]+),rx:/)[1]);assert.ok(a[2]<b[2]&&b[2]<c&&c-a[2]>2.5);
- assert.match(s,/slerpQuaternions/);assert.match(s,/introStart=performance.now\(\)/);
+ assert.match(s,/slerpQuaternions/);assert.match(s,/introElapsed\+=Math.min\(dt,130\)/);assert.match(s,/10\+t\*\(-15\+6\*t\)/);
 });
 test('gesture controls, keyboard, reduced motion and cleanup are preserved',()=>{
  const s=read('src/jojo-counter-scene.js'),home=read('src/jojo-counter-hero.tsx');
@@ -37,4 +37,13 @@ test('gesture controls, keyboard, reduced motion and cleanup are preserved',()=>
 });
 test('static photo remains only as browser fallback once live canvas is revealed',()=>{
  const css=read('src/jojo-counter-hero.css');assert.doesNotMatch(css,/counter-photo-to-model|@keyframes counter-pullback/);assert.match(css,/is-live .counter-photo\{visibility:hidden/);
+});
+
+test('clean splash renders only logo and progress, and motion adapts GPU resolution without changing model geometry',()=>{
+ const home=read('src/jojo-counter-hero.tsx'),s=read('src/jojo-counter-scene.js'),css=read('src/jojo-counter-hero.css');
+ const splash=home.slice(home.indexOf('createPortal(<div'),home.indexOf(',document.body)'));
+ assert.match(splash,/jojo-loader.webp/);assert.match(splash,/role="progressbar"/);
+ assert.doesNotMatch(splash,/<p>|<button|Lanjut tanpa 3D/);
+ assert.match(css,/transition:transform .24s/);
+ for(const str of ['adaptResolution','motionMin','averageCost','setRatio(stillRatio)','draw(false)','largeMeshes','previousStage'])assert.ok(s.includes(str),str);
 });

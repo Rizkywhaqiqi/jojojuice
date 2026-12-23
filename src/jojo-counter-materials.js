@@ -38,7 +38,13 @@ export function makeCounterMaterials(THREE,reference){
   if(name==='TV__3')mat=new THREE.MeshBasicMaterial({map:screenMap,toneMapped:false,side:THREE.DoubleSide});
   else if(name==='LED_5500k')mat=std({color:0xafafac,emissive:0xfff5e6,emissiveIntensity:.48,roughness:.68});
   else if(name==='bulb1'||name==='light_bulb'||name==='pendant__')mat=std({color:0xfff9ec,emissive:0xfff2d2,emissiveIntensity:3});
-  else if(s.includes('glass_gray'))mat=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.06,transmission:1,thickness:.013,ior:1.45,side:THREE.FrontSide,transparent:false,opacity:1});
+  else if(s.includes('glass_gray')){
+   // Fresnel-reflective clear glass: single pass, without the expensive full-room
+   // transmission/refraction render. Preserve the original glass geometry.
+   mat=new THREE.MeshPhysicalMaterial({color:0xe6eff1,metalness:.08,roughness:.10,clearcoat:.8,clearcoatRoughness:.07,transmission:0,ior:1.45,side:THREE.FrontSide,transparent:true,opacity:.22,depthWrite:false});
+   mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n float glassRim = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 3.0); diffuseColor.a = mix(0.12, 0.53, glassRim);');};
+   mat.customProgramCacheKey=()=> 'jojo-fresnel-glass-v1';
+  }
   else if(s.includes('7981')||s.includes('wood')||s.includes('pine'))mat=std({map:wood,roughness:.76,bumpMap:wood,bumpScale:.009});
   else if(s.includes('concrete_block'))mat=std({map:stone,roughness:.9,bumpMap:stone,bumpScale:.022});
   else if(name==='Basic_Tile')mat=std({map:floor,roughness:.68,bumpMap:floor,bumpScale:.002});
