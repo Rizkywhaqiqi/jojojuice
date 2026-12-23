@@ -70,9 +70,13 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
    const mat=o.material;mat.side=THREE.DoubleSide;mat.toneMapped=false;
    const name=mat.name;
    const fixture=/^(light_bulb|bulb1)$/.test(name);
-   const darkSurface=/^(Blender_Plastic_Black|black_plastic1|_18|_19|_20|_17|TV__1)$/.test(name);
+   const darkSurface=/^(Blender_Plastic_Black|black_plastic1|frame1|_18|_19|_20|_17|TV__1|muhlen_EU.*|a9182c02.*)$/.test(name);
    // Material approximations are used only on newly exposed, unphotographed surfaces.
-   if (/^(_18|_19|_20|_17|muhlen_EU|a9182c02)/.test(name)) mat.color.set('#252727');
+   if(darkSurface){mat.color.set('#242525');mat.roughness=.54;}
+   if(name==='Cup_Sealer_White_Metal'||name==='Undercounter_Fridge_Steel_Brushed_5cm')mat.color.set('#858581');
+   if(name==='_Color_008_1'||name==='_15')mat.color.set('#202322');
+   if(name==='TV__3'){mat.color.set('#dedbd4');mat.roughness=.88;}
+   if(name==='Aluminum'||name==='Alu_Hoshizaki_01')mat.color.set('#686965');
    if (/Glass_Gray/.test(name)){mat.color.set('#44494a');mat.roughness=.22;mat.metalness=.2}
    if (name==='plastic'){mat.color.set('#db9009');mat.roughness=.3}
    if (name==='Granite_Dark_Gray')mat.color.set('#393a3a');
@@ -80,10 +84,10 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
    const patch=name.includes('Concrete_Block')?[.42,.51,.045,.065]:name.includes('7981')?[.59,.69,.08,.10]:name==='_Color_M00_1'?[.083,.60,.060,.095]:null;
 
    mat.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{counterProjection:{value:projector},counterImage:{value:photo},counterDepth:{value:depthTarget.depthTexture},counterFixture:{value:fixture?1:0},counterDark:{value:darkSurface?1:0},counterPlastic:{value:name==='plastic'?1:0},counterPatch:{value:new THREE.Vector4(...(patch||[0,0,0,0]))}});
+    Object.assign(shader.uniforms,{counterProjection:{value:projector},counterImage:{value:photo},counterDepth:{value:depthTarget.depthTexture},counterFixture:{value:fixture?1:0},counterDark:{value:darkSurface?1:0},counterScreen:{value:name==='TV__3'?1:0},counterPlastic:{value:name==='plastic'?1:0},counterPatch:{value:new THREE.Vector4(...(patch||[0,0,0,0]))}});
     shader.vertexShader='uniform mat4 counterProjection; varying vec4 counterProjected; varying vec3 counterWorld;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n counterWorld = (modelMatrix * vec4(transformed, 1.0)).xyz; counterProjected = counterProjection * vec4(counterWorld, 1.0);');
-    shader.fragmentShader='uniform sampler2D counterImage; uniform sampler2D counterDepth; uniform float counterFixture; uniform float counterDark; uniform float counterPlastic; uniform vec4 counterPatch; varying vec4 counterProjected; varying vec3 counterWorld;\n'+shader.fragmentShader;
+    shader.fragmentShader='uniform sampler2D counterImage; uniform sampler2D counterDepth; uniform float counterFixture; uniform float counterDark; uniform float counterScreen; uniform float counterPlastic; uniform vec4 counterPatch; varying vec4 counterProjected; varying vec3 counterWorld;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
      vec3 cp = counterProjected.xyz / max(counterProjected.w, .0001) * .5 + .5;
      float frontDepth = texture2D(counterDepth, cp.xy).r;
@@ -92,8 +96,12 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
      // Occluded surfaces NEVER receive a second copy of the foreground object.
      float refDistance = .035 * 25. / (25.-cp.z*(25.-.035));
      float firstDistance = .035 * 25. / (25.-frontDepth*(25.-.035));
-     float seen = inside * (1. - smoothstep(.009,.030,refDistance-firstDistance));
+     float seen = inside * (1. - smoothstep(.006,.022,refDistance-firstDistance));
      vec3 base = outgoingLight;
+     // Dark appliances must not turn into pale silhouettes when their hidden sides are exposed.
+     if(counterDark > .5) base = vec3(.018,.019,.018);
+     // An occluded part of the white menu uses its paper colour, not a grey untextured patch.
+     if(counterScreen > .5) base = vec3(.73,.71,.67);
      if(counterPatch.z > 0.) {
       vec2 tile = abs(fract(counterWorld.xy * vec2(2.2,2.6)) * 2. - 1.);
       base = texture2D(counterImage,counterPatch.xy + tile*counterPatch.zw).rgb;
@@ -101,7 +109,10 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
      if(counterPlastic > .5) base = mix(vec3(.65,.24,.012),vec3(.78,.75,.64),smoothstep(.889,.913,counterWorld.y));
      vec3 projectedColor = texture2D(counterImage, clamp(cp.xy,0.,1.)).rgb;
      // Reject bright wall/menu pixels that leak across black fixture silhouettes.
-     if(counterDark > .5) seen *= 1. - smoothstep(.46,.79,dot(projectedColor,vec3(.2126,.7152,.0722)));
+     if(counterDark > .5) {
+      float luminance = dot(projectedColor,vec3(.2126,.7152,.0722));
+      seen *= 1. - smoothstep(.095,.24,luminance);
+     }
      outgoingLight = mix(base, projectedColor, seen);
      // Small warm local wall wash and emissive tube; no duplicate billboard/light sprite.
      vec3 lampDelta = counterWorld - vec3(-2.873, clamp(counterWorld.y,1.613,2.213), -2.528);
@@ -110,7 +121,7 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
      if(counterFixture > .5) outgoingLight = max(outgoingLight,vec3(.99,.91,.73));
      #include <opaque_fragment>`);
    };
-   mat.customProgramCacheKey=()=> 'counter-photo-projection-calibrated-v2';mat.needsUpdate=true;
+   mat.customProgramCacheKey=()=> 'counter-photo-projection-calibrated-v4';mat.needsUpdate=true;
   });
   // Replace the small SketchUp cup with the detailed, independently textured
   // JOJO Mango GLB. The original cup remains in the reference depth pass above
@@ -151,17 +162,17 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
   }
   const camera=new THREE.PerspectiveCamera(calibration.fov,16/9,.035,25);
   const center=new THREE.Vector3(.08,.98,0);
-  const close=new THREE.Vector3(.02,.96,.96);
+  const medium=new THREE.Vector3(.107,.987,3.16);
   const wide=reference.position.clone();
-  const menuShotPosition=wide.clone();
+  const menuShotPosition=new THREE.Vector3(.105,.99,3.04);
   function shot(position,target,fov,shift=0){
    const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(position,target,new THREE.Vector3(0,1,0)));
    return {position,quaternion:q,fov,shift};
   }
-  const menuShot=shot(menuShotPosition,new THREE.Vector3(-.08,1.72,-1.72),19);
-  const drinkShot=shot(close,new THREE.Vector3(0,.877,0),20);
+  const menuShot=shot(menuShotPosition,new THREE.Vector3(-.08,1.72,-1.72),10.1);
+  const drinkShot=shot(medium,new THREE.Vector3(0,.91,0),12.8);
   const barShot={position:wide,quaternion:reference.quaternion.clone(),fov:calibration.fov,shift:1};
-  const INTRO_DURATION=4800;
+  const INTRO_DURATION=5300;
   let lensShift=1,focusBlur=0;
   function shotBetween(a,b,t,blur){
    const p=t*t*(3-2*t);
@@ -170,19 +181,20 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
    calibratedProjection(camera,camera.aspect,lensShift);
   }
   function introPose(elapsed){
-   // 0–0.65s menu; 0.65–2.15s descend to the drink; hold; dolly back to front of bar.
-   if(elapsed<650){shotBetween(menuShot,menuShot,0,0);return}
-   if(elapsed<2150){const t=(elapsed-650)/1500;shotBetween(menuShot,drinkShot,t,6*t*t);return}
-   if(elapsed<2800){shotBetween(drinkShot,drinkShot,0,6);return}
-   const t=Math.min(1,(elapsed-2800)/2000);shotBetween(drinkShot,barShot,t,6*(1-t)*(1-t));
+   // Three progressively wider, backward camera positions: close menu, medium drink, wide bar.
+   if(elapsed<850){shotBetween(menuShot,menuShot,0,0);return}
+   if(elapsed<2700){const t=(elapsed-850)/1850;shotBetween(menuShot,drinkShot,t,1.8*t*t);return}
+   if(elapsed<3400){shotBetween(drinkShot,drinkShot,0,1.8);return}
+   const t=Math.min(1,(elapsed-3400)/1900);shotBetween(drinkShot,barShot,t,1.8*(1-t)*(1-t));
   }
   const points={order:new THREE.Vector3(-.74,1.02,.12),menu:new THREE.Vector3(.32,1.71,-1.74),drink:new THREE.Vector3(0,.877,0),story:new THREE.Vector3(.62,1.01,-.06)};
   let current=0,desired=0,introElapsed=0,lastIntroFrame=0,animating=false,dragging=false,returnTimer,activePointer=null,lastX=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function pose(angle=0){
    camera.fov=calibration.fov;lensShift=1;focusBlur=0;calibratedProjection(camera,camera.aspect,lensShift);
-   const orbit=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),angle);
-   camera.position.copy(wide).sub(center).applyQuaternion(orbit).add(center);camera.quaternion.copy(orbit).multiply(reference.quaternion);
+   const orbit=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),angle*.12);
+   const look=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),angle);
+   camera.position.copy(wide).sub(center).applyQuaternion(orbit).add(center);camera.quaternion.copy(look).multiply(reference.quaternion);
   }
   function project(){
    for(const [name,point] of Object.entries(points)){

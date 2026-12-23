@@ -15,9 +15,20 @@ test('counter exploration does not render camera buttons',()=>{
 
 
 test('projection is camera calibrated, rejects hidden foreground pixels, and restores wall lighting',()=>{
- const scene=read('src/jojo-counter-scene.js');for(const str of ['calibratedProjection','reference.rotation.set','refDistance-firstDistance','smoothstep(.009,.030','CylinderGeometry','JOJO illuminated wall tube','counterFixture'])assert.ok(scene.includes(str),str);
+ const scene=read('src/jojo-counter-scene.js');for(const str of ['calibratedProjection','reference.rotation.set','refDistance-firstDistance','smoothstep(.006,.022','CylinderGeometry','JOJO illuminated wall tube','counterFixture'])assert.ok(scene.includes(str),str);
 });
 
 test('intro uses actual 3D camera shots: menu, detailed mango GLB, front bar',()=>{
  const scene=read('src/jojo-counter-scene.js');const css=read('src/jojo-counter-hero.css');for(const str of ['menuShot','drinkShot','barShot','slerpQuaternions','introPose(elapsed)','jojo-mango.glb','productScene','blurTarget'])assert.ok(scene.includes(str),str);assert.doesNotMatch(css,/counter-photo-to-model|@keyframes counter-pullback/);assert.match(css,/is-live .counter-photo\{visibility:hidden/);
+});
+
+test('intro retreats monotonically from the menu to a medium drink view and the calibrated bar',()=>{
+ const s=read('src/jojo-counter-scene.js');
+ const pos=s.match(/menuShotPosition=new THREE.Vector3\(([^)]+)\)/)[1].split(',').map(Number);
+ const medium=s.match(/medium=new THREE.Vector3\(([^)]+)\)/)[1].split(',').map(Number);
+ const bar=Number(s.match(/z:([\d.]+),rx:/)[1]);
+ assert.ok(pos[2]<medium[2]&&medium[2]<bar);
+ assert.match(s,/counterDark > .5\) base = vec3/);
+ assert.match(s,/counterScreen > .5\) base = vec3/);
+ assert.match(s,/angle\*\.12/);
 });
