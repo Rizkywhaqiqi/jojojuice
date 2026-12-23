@@ -58,11 +58,6 @@ export default function MenuCatalog(){
  const overview=category==='all'&&!search&&sort==='default';
  const modified=family!=='all'||category!=='all'||query||sort!=='default';
  const activeTitle=availableGroups.find(group=>group.id===category)?.title;
- const featured=[
-  {name:'Green N Glow',image:'/brands/jojo-green.webp',href:'/refresher#green-n-glow',groupId:'refresher'},
-  {name:'Dragon Ball',image:'/brands/jojo-dragon.webp',href:'/menu?kategori=special&q=Dragon%20Ball#hasil-menu',groupId:'special'},
-  {name:'Fruit Juice',image:'/brands/jojo-refresh.webp',href:'/menu?kategori=juice#hasil-menu',groupId:'juice'}
- ];
  return <div className="menu-catalog">
   <section className="catalog-intro">
    <img className="catalog-intro-photo" src="/brands/jojo-photo-2.webp" alt="Keranjang buah tropis bersama cup JOJO Juice" fetchPriority="high"/>
@@ -72,20 +67,6 @@ export default function MenuCatalog(){
     <h1>Menu <span>JOJO</span></h1>
     <p>Lagi pengin jus, kopi, atau camilan? Cek pilihan dan harganya di sini.</p>
     <div className="catalog-intro-links"><a className="button" href="#pilihan-menu">Lihat pilihan</a><span className="catalog-hero-counter">{total} PILIHAN · {groups.length} KATEGORI</span></div>
-   </div>
-  </section>
-  <section className="catalog-featured" aria-label="Pilihan minuman JOJO">
-   <div className="catalog-featured-text"><h2>Jus <em>favorit</em></h2><p>Temukan minuman pilihanmu sebelum menjelajahi semua kategori.</p></div>
-   <div className="catalog-featured-images">
-    {featured.map(product=>{
-     const group=groups.find(g=>g.id===product.groupId)!;
-     const item=group.items.find(i=>i.name===product.name);
-     const price=item?format(item.price):'Mulai '+format(Math.min(...group.items.map(i=>i.price)));
-     return <a href={product.href} key={product.name} className="catalog-featured-link"><figure>
-      <img src={product.image} alt="" loading="lazy" width="360" height="400"/>
-      <figcaption><span><b>{product.name}</b><small>{price}</small></span><span className="catalog-chevron" aria-hidden="true"/></figcaption>
-     </figure></a>;
-    })}
    </div>
   </section>
   <section className="catalog-body section" id="pilihan-menu">

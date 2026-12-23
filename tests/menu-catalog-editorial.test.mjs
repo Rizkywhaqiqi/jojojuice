@@ -11,7 +11,7 @@ test('catalog starts with category overview and retains original hero, actual im
  assert.match(menu,/filtered\.map\(group=>/);
  assert.match(menu,/group\.items\.map\(item=>/);
  assert.match(menu,/categoryHref\(group\.id\)/);
- for(const path of ['jojo-photo-2.webp','jojo-green.webp','jojo-dragon.webp','jojo-refresh.webp','refresher/green-n-glow.webp'])assert.ok(existsSync(new URL('../public/brands/'+path,import.meta.url)));
+ for(const path of ['jojo-photo-2.webp','refresher/green-n-glow.webp'])assert.ok(existsSync(new URL('../public/brands/'+path,import.meta.url)));
 });
 test('catalog retains search, family, price sort, URL persistence and actual ordering destinations',()=>{
  assert.match(menu,/new URLSearchParams\(window\.location\.search\)/);
@@ -21,6 +21,10 @@ test('catalog retains search, family, price sort, URL persistence and actual ord
  assert.match(menu,/id:'favorite'/);
  assert.match(menu,/catalog-empty/);
  assert.match(menu,/JOJO_LINKS\.esb/);
- assert.match(menu,/\/refresher#green-n-glow/);
  assert.match(css,/prefers-reduced-motion:reduce/);
+});
+test('menu hero leads directly to the catalog without the featured promotional section',()=>{
+ assert.match(menu,/<\/section>\s*<section className="catalog-body section" id="pilihan-menu">/);
+ assert.doesNotMatch(menu,/catalog-featured|Temukan minuman pilihanmu/);
+ assert.doesNotMatch(css,/catalog-featured/);
 });
