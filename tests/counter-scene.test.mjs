@@ -47,3 +47,12 @@ test('clean splash renders only logo and progress, and motion adapts GPU resolut
  assert.match(css,/transition:transform .24s/);
  for(const str of ['adaptResolution','motionMin','averageCost','setRatio(stillRatio)','draw(false)','largeMeshes','previousStage'])assert.ok(s.includes(str),str);
 });
+
+test('front counter stays unobstructed while accessible heading and interactive hotspots remain',()=>{
+ const home=read('src/jojo-counter-hero.tsx'),css=read('src/jojo-counter-hero.css');
+ assert.doesNotMatch(home,/counter-copy|counter-buttons|Jus segar buat nemenin harimu/);
+ assert.doesNotMatch(css,/counter-copy|counter-buttons/);
+ assert.match(home,/<h1 id="jojo-counter-title" className="counter-sr-title">JOJO Juice<\/h1>/);
+ assert.match(css,/\.counter-sr-title\{[^}]*clip-path:inset\(50%\)/);
+ for(const str of ["href:'/menu'","href:'/how-to-order'",'counter-hotspots','counter-live-canvas'])assert.ok(home.includes(str),str);
+});

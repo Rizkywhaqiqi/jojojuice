@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {JOJO_TAGLINE_LEAD,JOJO_TAGLINE_END} from './brand-copy';
 import './jojo-counter-hero.css';
 import type {CounterControls} from './jojo-counter-scene';
 
@@ -51,6 +50,7 @@ export default function CounterHero(){
  },[mode]);
  function stop(){api.current?.stop();setIntro(false)}
  return <section className={`jojo-counter-hero${intro?' is-intro':''}${mode==='live'?' is-live':''}`} aria-labelledby="jojo-counter-title">
+  <h1 id="jojo-counter-title" className="counter-sr-title">JOJO Juice</h1>
   {createPortal(<div className={`jojo-preloader${mode==='loading'?'':' is-dismissed'}`} aria-hidden={mode!=='loading'} role="status" aria-live="polite">
    <div className="jojo-preloader-content">
     <img src="/brands/jojo-loader.webp" alt="JOJO" width="112" height="112" fetchPriority="high" />
@@ -64,10 +64,6 @@ export default function CounterHero(){
     {hotspots.map(({key,label,href})=><a key={key} className={`counter-hotspot counter-hotspot-${key}`} href={href} ref={node=>{anchors.current[key]=node}} onFocus={stop} onClick={stop}><span className="counter-hotspot-dot" aria-hidden="true"/><span className="counter-hotspot-label">{label}</span></a>)}
    </nav>
    {mode==='live'&&!intro&&<p className="counter-drag-hint">Geser untuk melihat sekitar</p>}
-  </div>
-  <div className="counter-copy" onFocus={stop}>
-   <div><h1 id="jojo-counter-title">{JOJO_TAGLINE_LEAD}<br/><em>{JOJO_TAGLINE_END}.</em></h1></div>
-   <div className="counter-copy-actions"><p>Jus segar buat nemenin harimu.</p><div className="counter-buttons"><a href="/menu">Lihat menu</a><a href="/how-to-order">Cara pesan</a></div></div>
   </div>
  </section>;
 }
