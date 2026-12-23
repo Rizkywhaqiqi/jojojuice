@@ -191,7 +191,12 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
   let current=0,desired=0,introElapsed=0,lastIntroFrame=0,animating=false,dragging=false,returnTimer,activePointer=null,lastX=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function pose(angle=0){
-   camera.fov=calibration.fov;lensShift=1;focusBlur=0;calibratedProjection(camera,camera.aspect,lensShift);
+   // Keep the panned frustum inside the photographed room; no exposed grey strips
+   // or untextured shelving at the left/right edge of the limited-angle view.
+   const halfHorizontal=Math.atan(Math.tan(THREE.MathUtils.degToRad(calibration.fov)*.5)*camera.aspect);
+   const safeHorizontal=Math.max(.12,halfHorizontal-Math.abs(angle)*1.10);
+   camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(safeHorizontal)/camera.aspect));
+   lensShift=1;focusBlur=0;calibratedProjection(camera,camera.aspect,lensShift);
    const orbit=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),angle*.12);
    const look=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),angle);
    camera.position.copy(wide).sub(center).applyQuaternion(orbit).add(center);camera.quaternion.copy(look).multiply(reference.quaternion);
