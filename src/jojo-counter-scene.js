@@ -95,16 +95,14 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
   const wide=new THREE.Vector3(calibration.x,calibration.y,calibration.z);
   const referenceQuat=new THREE.Quaternion().setFromEuler(new THREE.Euler(-calibration.rx,-calibration.ry,-calibration.rz,'XYZ'));
   function shot(position,target,fov,shift=0){return {position,quaternion:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(position,target,new THREE.Vector3(0,1,0))),fov,shift}}
-  // Real camera positions retreat by more than 2 m: display, drink, customer.
-  const menuShotPosition=new THREE.Vector3(-.08,1.67,.05);
-  const medium=new THREE.Vector3(.065,1.11,1.62);
-  const menuShot=shot(menuShotPosition,new THREE.Vector3(-.08,1.71,-1.74),24);
-  const drinkShot=shot(medium,new THREE.Vector3(0,.92,0),22);
+  // Start on the existing medium drink composition, then dolly out to customer view.
+  const drinkShotPosition=new THREE.Vector3(.065,1.11,1.62);
+  const drinkShot=shot(drinkShotPosition,new THREE.Vector3(0,.92,0),22);
   const barShot={position:wide,quaternion:referenceQuat,fov:calibration.fov,shift:1};
-  const INTRO_DURATION=5650;let lensShift=0;
+  const DRINK_HOLD=550,PULLBACK_DURATION=3000,INTRO_DURATION=DRINK_HOLD+PULLBACK_DURATION;let lensShift=0;
   function projection(){camera.updateProjectionMatrix();camera.projectionMatrix.elements[8]=(1-2*calibration.cx/2048)*lensShift;camera.projectionMatrix.elements[9]=(2*calibration.cy/1152-1)*lensShift;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()}
   function between(a,b,t){const p=t*t*t*(10+t*(-15+6*t));camera.position.lerpVectors(a.position,b.position,p);camera.quaternion.slerpQuaternions(a.quaternion,b.quaternion,p);camera.fov=THREE.MathUtils.lerp(a.fov,b.fov,p);lensShift=THREE.MathUtils.lerp(a.shift,b.shift,p);projection()}
-  function introPose(t){if(t<750){between(menuShot,menuShot,0);return}if(t<2800){between(menuShot,drinkShot,(t-750)/2050);return}if(t<3350){between(drinkShot,drinkShot,0);return}between(drinkShot,barShot,Math.min(1,(t-3350)/2300))}
+  function introPose(t){between(drinkShot,barShot,THREE.MathUtils.clamp((t-DRINK_HOLD)/PULLBACK_DURATION,0,1))}
   const points={order:new THREE.Vector3(-.74,1.02,.12),menu:new THREE.Vector3(.32,1.71,-1.74),drink:new THREE.Vector3(0,.877,0),story:new THREE.Vector3(.62,1.01,-.06)};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let current=0,desired=0,introElapsed=0,introStart=0,animating=false,dragging=false,activePointer=null,lastX=0,lastFrame=0,previousStage=-1;
@@ -125,8 +123,8 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
     introElapsed=Math.max(introElapsed,now-introStart-1750);
     if(introElapsed<INTRO_DURATION){
      // Holds are already rendered; do not spend GPU time drawing identical frames.
-     const stage=introElapsed<750?0:introElapsed<2800?1:introElapsed<3350?2:3;
-     if(stage===1||stage===3||stage!==previousStage){if(stage===1||stage===3)adaptResolution(now,dt);introPose(introElapsed);draw(false)}
+     const stage=introElapsed<DRINK_HOLD?0:1;
+     if(stage===1||stage!==previousStage){if(stage===1)adaptResolution(now,dt);introPose(introElapsed);draw(false)}
      previousStage=stage;schedule();return;
     }
     animating=false;current=desired=0;lastFrame=0;setRatio(stillRatio);pose();draw(true);onMotion(false);return;
@@ -151,11 +149,11 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
   pose();renderer.shadowMap.needsUpdate=true;fit();
   if(renderer.compileAsync)await renderer.compileAsync(scene,camera);
   if(disposed)return;
-  introPose(3000);draw(false);introPose(0);draw(false);
+  introPose(DRINK_HOLD+PULLBACK_DURATION*.5);draw(false);introPose(0);draw(false);
   const gl=renderer.getContext();gl.finish();if(disposed)return;
   // GPU warm-up measures real completion before revealing the loader. This avoids
   // starting a slow GPU at an unsuitable resolution and dropping the first shots.
-  const warmStart=performance.now();const sample=new Uint8Array(4);introPose(3000);draw(false);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,sample);introPose(4000);draw(false);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,sample);
+  const warmStart=performance.now();const sample=new Uint8Array(4);introPose(0);draw(false);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,sample);introPose(DRINK_HOLD+PULLBACK_DURATION*.65);draw(false);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,sample);
   const averageCost=(performance.now()-warmStart)/2;
   if(averageCost>34&&motionRatio>motionMin){
    motionRatio=Math.max(motionMin,Math.min(motionMax,Math.round(motionMax*Math.sqrt(30/averageCost)*100)/100));

@@ -22,11 +22,15 @@ test('readiness gate waits for download, model parse and render warm-up, with a 
  for(const str of ['createPortal','jojo-preloader','jojo-loader.webp','aria-valuenow','setMode(\'photo\')','setTimeout(fallback,18000)','controls.replay()','AbortController'])assert.ok(home.includes(str),str);
  assert.ok(existsSync(new URL('../public/brands/jojo-loader.webp',import.meta.url)));
 });
-test('intro physically moves from near menu through a medium cup shot to calibrated bar',()=>{
+test('intro starts with the drink and smoothly pulls back to the calibrated bar',()=>{
  const s=read('src/jojo-counter-scene.js');
- const a=s.match(/menuShotPosition=new THREE.Vector3\(([^)]+)\)/)[1].split(',').map(Number);
- const b=s.match(/medium=new THREE.Vector3\(([^)]+)\)/)[1].split(',').map(Number);
- const c=Number(s.match(/z:([\d.]+),rx:/)[1]);assert.ok(a[2]<b[2]&&b[2]<c&&c-a[2]>2.5);
+ assert.doesNotMatch(s,/menuShot/);
+ const a=s.match(/drinkShotPosition=new THREE.Vector3\(([^)]+)\)/)[1].split(',').map(Number);
+ const b=Number(s.match(/z:([\d.]+),rx:/)[1]);assert.ok(a[2]>=1.2&&a[2]<b&&b-a[2]>1);
+ assert.match(s,/drinkShot=shot\(drinkShotPosition,new THREE.Vector3\(0,\.92,0\),22\)/);
+ assert.match(s,/function introPose\(t\)\{between\(drinkShot,barShot,THREE.MathUtils.clamp\(\(t-DRINK_HOLD\)\/PULLBACK_DURATION,0,1\)\)\}/);
+ assert.match(s,/DRINK_HOLD=550,PULLBACK_DURATION=3000,INTRO_DURATION=DRINK_HOLD\+PULLBACK_DURATION/);
+ assert.match(s,/introPose\(0\);draw\(false\)/);
  assert.match(s,/slerpQuaternions/);assert.match(s,/introElapsed\+=Math.min\(dt,130\)/);assert.match(s,/10\+t\*\(-15\+6\*t\)/);
 });
 test('gesture controls, keyboard, reduced motion and cleanup are preserved',()=>{
