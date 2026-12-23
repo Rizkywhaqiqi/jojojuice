@@ -109,11 +109,14 @@ test('mobile navigation dialog effects rerun after open changes',()=>{
  assert.ok(effect.includes("document.addEventListener('focusin',onFocus)"));
  assert.ok(effect.includes('oldInert.forEach'));
 });
-test('active menu category becomes visible in horizontal chips',()=>{
+test('menu catalog has a single responsive category control per viewport and keyboard-focused category results',()=>{
  const menu=read('src/menu-catalog.tsx');
- assert.ok(menu.includes('ref={shortcutsRef}'));
- assert.ok(menu.includes('wrapper.scrollTo('));
- assert.ok(menu.includes('[category,family,showAllCategories]'));
+ const styles=read('src/menu-catalog.css');
+ assert.ok(menu.includes('catalog-sidebar'));
+ assert.ok(menu.includes('catalog-mobile-category'));
+ assert.ok(menu.includes('resultsRef.current?.focus({preventScroll:true})'));
+ assert.ok(styles.includes('.menu-catalog .catalog-sidebar{display:none}'));
+ assert.ok(styles.includes('.menu-catalog .catalog-mobile-category{display:flex}'));
 });
 test('final ordering step is an accessible instruction not a fake CTA',()=>{
  const guide=read('src/how-to-order.tsx');
