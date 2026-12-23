@@ -18,7 +18,8 @@ test('homepage camera pulls back from the supplied shop photograph with accessib
  assert.ok(home.includes('id="pilihan-jojo"'));
  assert.ok(counter.includes('counter-drag-hint'));
  assert.doesNotMatch(counter,/Ulangi intro|Lewati intro|counter-explore-controls|>Tengah</);
- assert.ok(counterCss.includes('@keyframes counter-pullback'));
+ assert.match(counterCss,/is-live .counter-photo\{visibility:hidden/);
+ assert.doesNotMatch(counterCss,/@keyframes counter-pullback|counter-photo-to-model/);
  assert.ok(counterCss.includes('prefers-reduced-motion:reduce'));
 });
 
@@ -251,4 +252,5 @@ test('How to Order hero supports uploaded looping video with a readable fallback
  assert.match(order,/showVideo&&<video/);
  assert.match(order,/Jeda video/);
 });
+
 

@@ -4,14 +4,17 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
  const THREE=await import('three');
  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
  if(signal.aborted)return;
- let renderer,scene,depthTarget,photo,resize,frame=0,disposed=false,model,wallTube;
- const cleanup=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);resize?.disconnect();depthTarget?.dispose();photo?.dispose();wallTube?.geometry.dispose();wallTube?.material.dispose();model?.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});renderer?.dispose()};
+ let renderer,scene,depthTarget,photo,resize,frame=0,disposed=false,model,wallTube,productScene,cupModel,blurTarget,blurScene,blurCamera,blurMaterial,blurQuad;
+ const cleanup=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);resize?.disconnect();depthTarget?.dispose();photo?.dispose();wallTube?.geometry.dispose();wallTube?.material.dispose();blurTarget?.dispose();blurMaterial?.dispose();blurQuad?.geometry.dispose();cupModel?.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material]){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}}});model?.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});renderer?.dispose()};
  signal.addEventListener('abort',cleanup,{once:true});
  try{
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.NoToneMapping;
   scene=new THREE.Scene();scene.background=new THREE.Color(0x393735);
+  const productPromise=fetch('/brands/3d/mango/jojo-mango.glb',{signal}).then(r=>{
+   if(!r.ok)throw Error('Mango model unavailable');return r.arrayBuffer();
+  }).then(data=>new GLTFLoader().parseAsync(data,'')).catch(()=>null);
   const base='/brands/3d/counter/';
   const packed=await Promise.all([0,1,2,3].map(async i=>{const r=await fetch(base+'counter.part'+i,{signal});if(!r.ok)throw Error('Counter geometry unavailable');return r.arrayBuffer()}));
   const blob=new Blob(packed);
@@ -24,10 +27,10 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
   // Camera solved from 13 corresponding OBJ vertices and render pixels (menu, counter and cup).
   // Matching focal length, rotation and lens shift prevents the real geometry drifting off its photo.
   const calibration={fov:35.88437,x:.1086439,y:.9871302,z:3.2236691,rx:.01979571,ry:-.01873679,rz:.00007158,cx:1008.61386,cy:602.96137};
-  function calibratedProjection(cam,aspect){
+  function calibratedProjection(cam,aspect,shift=1){
    cam.aspect=aspect;cam.updateProjectionMatrix();
-   cam.projectionMatrix.elements[8]=1-2*calibration.cx/2048;
-   cam.projectionMatrix.elements[9]=2*calibration.cy/1152-1;
+   cam.projectionMatrix.elements[8]=(1-2*calibration.cx/2048)*shift;
+   cam.projectionMatrix.elements[9]=(2*calibration.cy/1152-1)*shift;
    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   }
   const reference=new THREE.PerspectiveCamera(calibration.fov,16/9,.035,25);
@@ -109,14 +112,75 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
    };
    mat.customProgramCacheKey=()=> 'counter-photo-projection-calibrated-v2';mat.needsUpdate=true;
   });
+  // Replace the small SketchUp cup with the detailed, independently textured
+  // JOJO Mango GLB. The original cup remains in the reference depth pass above
+  // so the photograph cannot project its silhouette onto the surface behind it.
+  const product=await productPromise;
+  if(disposed||signal.aborted)return;
+  if(product){
+   const originals=[];model.traverse(o=>{if(o.isMesh&&['mango','foam','drink','plastic','rim'].includes(o.material.name))originals.push(o)});
+   for(const obj of originals){obj.visible=false}
+   cupModel=product.scene;
+   const bounds=new THREE.Box3().setFromObject(cupModel),size=bounds.getSize(new THREE.Vector3()),mid=bounds.getCenter(new THREE.Vector3());
+   const scale=.153/size.y;cupModel.scale.setScalar(scale);
+   cupModel.position.set(-mid.x*scale,.800-bounds.min.y*scale,-mid.z*scale);
+   cupModel.traverse(o=>{if(o.isMesh){for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+    mat.side=THREE.DoubleSide;
+    if(mat.map)mat.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   }}});
+   productScene=new THREE.Scene();productScene.add(cupModel);
+   productScene.add(new THREE.HemisphereLight(0xffffff,0xa6a3a0,1.3));
+   const lights=[[[.4,1.8,1.7],0xfff1db,2.1],[[-1,.8,.5],0xffffff,.45],[[0,1,-1],0xffffff,.8]];
+   for(const [xyz,color,intensity] of lights){const light=new THREE.DirectionalLight(color,intensity);light.position.set(...xyz);productScene.add(light)}
+   // Actual depth-of-field composition: blur only the 3D environment while the cup
+   // is in focus. The product itself is rendered at the full canvas resolution.
+   blurTarget=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});
+   blurScene=new THREE.Scene();blurCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+   blurMaterial=new THREE.ShaderMaterial({
+    uniforms:{room:{value:blurTarget.texture},stepSize:{value:new THREE.Vector2()},amount:{value:0}},
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`uniform sampler2D room; uniform vec2 stepSize; uniform float amount; varying vec2 vUv;
+     void main(){vec2 d=stepSize*amount*.45;vec3 c=vec3(0.);float total=0.;
+      for(int x=-2;x<=2;x++){for(int y=-2;y<=2;y++){vec2 offset=vec2(float(x),float(y));float w=exp(-dot(offset,offset)*.33);c+=texture2D(room,vUv+offset*d).rgb*w;total+=w;}}
+      gl_FragColor=vec4(c/total,1.);
+      #include <colorspace_fragment>
+     }`,
+    depthTest:false,depthWrite:false,toneMapped:false
+   });
+   blurQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blurMaterial);blurScene.add(blurQuad);
+  }
   const camera=new THREE.PerspectiveCamera(calibration.fov,16/9,.035,25);
   const center=new THREE.Vector3(.08,.98,0);
-  const close=new THREE.Vector3(.02,.93,.75);
+  const close=new THREE.Vector3(.02,.96,.96);
   const wide=reference.position.clone();
+  const menuShotPosition=wide.clone();
+  function shot(position,target,fov,shift=0){
+   const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(position,target,new THREE.Vector3(0,1,0)));
+   return {position,quaternion:q,fov,shift};
+  }
+  const menuShot=shot(menuShotPosition,new THREE.Vector3(-.08,1.72,-1.72),19);
+  const drinkShot=shot(close,new THREE.Vector3(0,.877,0),20);
+  const barShot={position:wide,quaternion:reference.quaternion.clone(),fov:calibration.fov,shift:1};
+  const INTRO_DURATION=4800;
+  let lensShift=1,focusBlur=0;
+  function shotBetween(a,b,t,blur){
+   const p=t*t*(3-2*t);
+   camera.position.lerpVectors(a.position,b.position,p);camera.quaternion.slerpQuaternions(a.quaternion,b.quaternion,p);
+   camera.fov=THREE.MathUtils.lerp(a.fov,b.fov,p);lensShift=THREE.MathUtils.lerp(a.shift,b.shift,p);focusBlur=blur;
+   calibratedProjection(camera,camera.aspect,lensShift);
+  }
+  function introPose(elapsed){
+   // 0–0.65s menu; 0.65–2.15s descend to the drink; hold; dolly back to front of bar.
+   if(elapsed<650){shotBetween(menuShot,menuShot,0,0);return}
+   if(elapsed<2150){const t=(elapsed-650)/1500;shotBetween(menuShot,drinkShot,t,6*t*t);return}
+   if(elapsed<2800){shotBetween(drinkShot,drinkShot,0,6);return}
+   const t=Math.min(1,(elapsed-2800)/2000);shotBetween(drinkShot,barShot,t,6*(1-t)*(1-t));
+  }
   const points={order:new THREE.Vector3(-.74,1.02,.12),menu:new THREE.Vector3(.32,1.71,-1.74),drink:new THREE.Vector3(0,.877,0),story:new THREE.Vector3(.62,1.01,-.06)};
-  let current=0,desired=0,introStart=0,animating=false,dragging=false,returnTimer,activePointer=null,lastX=0;
+  let current=0,desired=0,introElapsed=0,lastIntroFrame=0,animating=false,dragging=false,returnTimer,activePointer=null,lastX=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function pose(angle=0){
+   camera.fov=calibration.fov;lensShift=1;focusBlur=0;calibratedProjection(camera,camera.aspect,lensShift);
    const orbit=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),angle);
    camera.position.copy(wide).sub(center).applyQuaternion(orbit).add(center);camera.quaternion.copy(orbit).multiply(reference.quaternion);
   }
@@ -128,14 +192,25 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
     el.style.top=String(Math.max(.12,Math.min(.85,(1-p.y)/2))*100)+'%';
    }
   }
-  function draw(){if(disposed)return;camera.updateMatrixWorld(true);renderer.render(scene,camera);project()}
+  function draw(){
+   if(disposed)return;camera.updateMatrixWorld(true);
+   renderer.autoClear=true;
+   if(productScene&&focusBlur>.35){
+    blurMaterial.uniforms.amount.value=focusBlur;
+    renderer.setRenderTarget(blurTarget);renderer.render(scene,camera);renderer.setRenderTarget(null);
+    renderer.render(blurScene,blurCamera);
+   }else renderer.render(scene,camera);
+   if(productScene){renderer.autoClear=false;renderer.clearDepth();renderer.render(productScene,camera);renderer.autoClear=true}
+   project()
+  }
   function tick(now){
    frame=0;if(disposed)return;
    if(animating){
-    const t=Math.max(0,Math.min(1,(now-introStart)/2400));const p=t<.1?0:1-Math.pow(1-(t-.1)/.9,3);
-    camera.position.lerpVectors(close,wide,p);const look=new THREE.Vector3(0,.875,0).lerp(center,p);camera.lookAt(look);
-    draw();
-    if(t<1){frame=requestAnimationFrame(tick);return}
+    // Cap elapsed time per rendered frame so a slow device cannot skip a shot.
+    introElapsed+=Math.min(200,Math.max(0,now-lastIntroFrame));lastIntroFrame=now;
+    const elapsed=introElapsed;
+    introPose(elapsed);draw();
+    if(elapsed<INTRO_DURATION){frame=requestAnimationFrame(tick);return}
     animating=false;onMotion(false);current=desired=0;pose();draw();return;
    }
    current+=(desired-current)*(reduced.matches?1:.15);pose(current);draw();
@@ -143,7 +218,7 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(tick)}
   function stop(){if(animating){animating=false;onMotion(false)}current=desired=0;pose();draw()}
-  function replay(){if(reduced.matches){stop();return}cancelAnimationFrame(frame);frame=0;animating=true;onMotion(true);introStart=performance.now();camera.position.copy(close);camera.lookAt(0,.875,0);draw();schedule()}
+  function replay(){if(reduced.matches){stop();return}cancelAnimationFrame(frame);frame=0;animating=true;onMotion(true);introElapsed=0;introPose(0);draw();lastIntroFrame=performance.now();schedule()}
   // Small customer-side movement only, never unrestricted orbit into walls.
   const limit=THREE.MathUtils.degToRad(5);
   function turn(delta){if(animating)stop();desired=THREE.MathUtils.clamp(desired+delta,-limit,limit);schedule()}
@@ -152,7 +227,7 @@ export async function createCounterScene({canvas,anchors,onReady,onMotion,onFail
   function move(e){if(!dragging||activePointer!==e.pointerId)return;turn((lastX-e.clientX)*.0015);lastX=e.clientX}
   function up(){dragging=false;activePointer=null;backLater()}
   function keydown(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowLeft'?-.045:.045);backLater()}else if(e.key==='Home'){e.preventDefault();stop()}}
-  function fit(){if(disposed)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);calibratedProjection(camera,w/h);draw()}
+  function fit(){if(disposed)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);if(blurTarget){const bw=Math.max(1,Math.round(w*.65)),bh=Math.max(1,Math.round(h*.65));blurTarget.setSize(bw,bh);blurMaterial.uniforms.stepSize.value.set(1/bw,1/bh)}calibratedProjection(camera,w/h,lensShift);draw()}
   function contextLost(e){e.preventDefault();cleanup();onFailure()}
   canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('lostpointercapture',up);canvas.addEventListener('keydown',keydown);canvas.addEventListener('webglcontextlost',contextLost);
   const preference=()=>{if(reduced.matches)stop()};reduced.addEventListener('change',preference);

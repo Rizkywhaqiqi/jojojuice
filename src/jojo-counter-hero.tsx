@@ -34,7 +34,7 @@ export default function CounterHero(){
  function stop(){api.current?.stop();setIntro(false)}
  return <section className={`jojo-counter-hero${intro?' is-intro':''}${mode==='live'?' is-live':''}`} aria-labelledby="jojo-counter-title">
   <div className="counter-scene">
-   <img className="counter-photo" src="/brands/jojo-counter-intro.webp" alt="Interior gerai JOJO dengan segelas jus mangga di tengah meja kasir, papan menu dan blender" width="2048" height="1152" fetchPriority="high" onAnimationEnd={()=>{if(mode!=='live')setIntro(false)}}/>
+   <img className="counter-photo" src="/brands/jojo-counter-intro.webp" alt="Interior gerai JOJO dengan segelas jus mangga di tengah meja kasir, papan menu dan blender" width="2048" height="1152" fetchPriority="high"/>
    <canvas ref={canvas} className="counter-live-canvas" tabIndex={mode==='live'?0:-1} aria-label="Eksplorasi kasir 3D, geser atau gunakan panah kiri dan kanan" />
    <nav className="counter-hotspots" aria-label="Jelajahi gerai JOJO">
     {hotspots.map(({key,label,href})=><a key={key} className={`counter-hotspot counter-hotspot-${key}`} href={href} ref={node=>{anchors.current[key]=node}} onFocus={stop} onClick={stop}><span className="counter-hotspot-dot" aria-hidden="true"/><span className="counter-hotspot-label">{label}</span></a>)}
@@ -47,3 +47,4 @@ export default function CounterHero(){
   </div>
  </section>;
 }
+
