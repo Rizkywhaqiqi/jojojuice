@@ -1,0 +1,23 @@
+{
+  "parts": [
+    "room.part0",
+    "room.part1",
+    "room.part2",
+    "room.part3",
+    "room.part4",
+    "room.part5",
+    "room.part6",
+    "room.part7",
+    "room.part8",
+    "room.part9",
+    "room.part10",
+    "room.part11",
+    "room.part12"
+  ],
+  "triangles": 216708,
+  "meshes": 65,
+  "sourceUV": true,
+  "duplicateTrianglesRemoved": 21,
+  "degenerateTrianglesRemoved": 334,
+  "packedBytes": 3535359
+}

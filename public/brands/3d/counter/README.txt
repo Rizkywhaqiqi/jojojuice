@@ -1,23 +1,20 @@
-JOJO customer-side counter preview
-Source geometry: user-provided SketchUp OBJ tess 3333.obj (millimeter scale).
-Original MTL and texture directory were not supplied. The interactive renderer
-projects the approved counter photograph onto the visible geometry and uses
-approximate neutral materials in occluded areas. This is a limited-angle preview,
-not a complete textured room model. The opening uses three real camera shots (menu, detailed mango GLB, front bar);
-the photo is a static loading/failure fallback only. Rotation is restricted to 5 degrees each way.
-Four sequential gzip parts reconstruct a standard glTF binary; decompressed in
-the browser. The source OBJ is not deployed. scripts/build-counter.py documents
-the optimization recipe. Retain the photo fallback for WebGL or load failures.
-
-Camera calibrated using 13 reference points; depth rejection prevents ghost
-projection on hidden surfaces. Wall tube is restored as emissive geometry.
-
-The detailed separate Mango GLB replaces the low-resolution SketchUp drink;
-foreground focus uses a 3D environment blur pass during the opening.
-
-Opening reframed as a close menu optical shot, then a medium drink shot, then
-the original front-bar view. Camera positions retreat throughout the intro;
-lens widening supplies most of the apparent pullback to avoid exposing large
-untextured surfaces. Directional exploration preserves a small physical
-parallax while panning the camera. Dark appliances and the menu have
-material-specific occlusion fallbacks rather than generic pale silhouettes.
+JOJO customer-area 3D reconstruction
+Source: user-provided tess 3333.obj (SketchUp millimetres).
+Original tess 3333.mtl and its texture directory are still unavailable.
+The new room bundle preserves source UVs, normals and foreground geometry;
+exact coincident and degenerate triangles are removed, and distant/redundant
+furniture and the old mango cup are excluded. See room.json for counts and
+scripts/rebuild-counter.py for reproducibility.
+Independent procedural UV-mapped replacement wall, wood, stone and floor
+materials and PBR glass/metal/plastic are assigned at runtime. Original
+material colors cannot be verified without the MTL and texture directory.
+The reference photo is NOT projected onto the room. Only the existing screen
+graphic is cropped; the obscured lower-left portion has a neutral menu note
+instead of invented prices. Photo remains the loading/failure fallback.
+A single scene renders the room and detailed mango GLB with shared depth,
+environment, real fixtures, shadow map and local contact shading.
+Camera travels from near the display to medium cup and then front of bar.
+The branded readiness gate waits for all parts, model parsing, material
+generation, warm rendering and shader compilation before starting the intro.
+User can continue without 3D on slow connections; automatic fallback at 25s.
+No original OBJ is deployed. room.json lists the gzip parts in order.
