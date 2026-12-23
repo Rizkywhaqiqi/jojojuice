@@ -16,7 +16,8 @@ test('homepage camera pulls back from the supplied shop photograph with accessib
  assert.ok(existsSync(new URL('../public/brands/jojo-counter-intro.webp',import.meta.url)));
  for(const route of ['/menu','/how-to-order','#pilihan-jojo'])assert.ok(counter.includes(route));
  assert.ok(home.includes('id="pilihan-jojo"'));
- assert.ok(counter.includes('Lewati intro')&&counter.includes('Ulangi intro'));
+ assert.ok(counter.includes('counter-drag-hint'));
+ assert.doesNotMatch(counter,/Ulangi intro|Lewati intro|counter-explore-controls|>Tengah</);
  assert.ok(counterCss.includes('@keyframes counter-pullback'));
  assert.ok(counterCss.includes('prefers-reduced-motion:reduce'));
 });

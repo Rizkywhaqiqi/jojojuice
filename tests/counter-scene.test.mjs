@@ -6,5 +6,9 @@ test('real OBJ-derived glTF payload is compressed and reconstructable',()=>{
 });
 test('actual camera is constrained, stops drawing at rest, and cleans up',()=>{
  const scene=read('src/jojo-counter-scene.js');for(const str of ['PerspectiveCamera','GLTFLoader','DecompressionStream','depthTexture','degToRad(8)','pointerdown','ArrowLeft','cancelAnimationFrame','webglcontextlost','signal.addEventListener'])assert.ok(scene.includes(str),str)
- const home=read('src/jojo-counter-hero.tsx');assert.ok(home.includes('counter-live-canvas')&&home.includes('setMode(\'photo\')')&&home.includes('Lihat kiri'))
+ const home=read('src/jojo-counter-hero.tsx');assert.ok(home.includes('counter-live-canvas')&&home.includes('setMode(\'photo\')')&&home.includes('counter-drag-hint'))
+});
+
+test('counter exploration does not render camera buttons',()=>{
+ const home=read('src/jojo-counter-hero.tsx');assert.doesNotMatch(home,/counter-intro-toggle|counter-explore-controls|Ulangi intro|Lewati intro|Lihat kiri|Lihat kanan|>Tengah</);assert.match(home,/counter-live-canvas/)
 });
